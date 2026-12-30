@@ -7,6 +7,8 @@ import * as F from './forms.js';
 import * as home from './views/home.js';
 import * as sections from './views/sections.js';
 import * as settingsView from './views/settings.js';
+import * as finance from './views/finance.js';
+import * as bank from './bank.js';
 import { loadDemo } from './demo.js';
 
 const NAV = ['home', 'planning', 'personal', 'work', 'finance', 'health', 'goals', 'vision', 'learning', 'travel', 'reviews'];
@@ -76,6 +78,7 @@ function brandMark() {
 function view() {
   if (route === 'home') return home.render();
   if (route === 'settings') return settingsView.render();
+  if (route === 'finance') return finance.render();
   return sections.render(route);
 }
 
@@ -90,6 +93,7 @@ function render() {
   const main = document.getElementById('main');
   if (route === 'home') home.mount(main);
   if (route === 'settings') settingsView.mount(main);
+  if (route === 'finance') finance.mount(main);
 
   if (focusKey) {
     const el = focusKey.startsWith('form:') ? main.querySelector(`[data-form="${focusKey.slice(5)}"] input`) : document.getElementById(focusKey);
@@ -148,6 +152,7 @@ app.addEventListener('click', (e) => {
   if (action === 'menu') return openMenu();
   if (action === 'demo-clear') { store.clearDemo(); toast(t('set.demoCleared')); return; }
   if (home.handleAction(action, el, ctx)) return;
+  if (finance.handleAction(action, el, ctx)) return;
   if (sections.handleAction(action, el, ctx)) return;
   settingsView.handleAction(action, el, ctx);
 });
@@ -174,7 +179,15 @@ store.subscribe((ev) => {
 
 // Le jour change à minuit : on recalcule (et la ligne du jour avance chaque minute).
 setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]')) scheduleRender(); }, 60_000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleRender(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { scheduleRender(); pullBank(); } });
+
+// Récupère les dernières opérations synchronisées (lecture seule, sans appel à la banque).
+function pullBank() {
+  if (!bank.isConfigured()) return;
+  const last = Date.parse(store.settings().bank.lastPull || 0);
+  if (Date.now() - last < 5 * 60_000) return;
+  bank.pull().catch((e) => { if (route === 'finance') finance.showPullError(e); });
+}
 
 window.addEventListener('offline', () => toast(t('offline')));
 
@@ -183,8 +196,10 @@ window.addEventListener('offline', () => toast(t('offline')));
   await store.init();
   route = parseRoute();
   applyTheme();
+  finance.setRerender(scheduleRender);
   render();
   document.documentElement.classList.add('ready');
+  pullBank();
   if (!store.settings().onboarded) onboarding();
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.__OREE_NO_SW__) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

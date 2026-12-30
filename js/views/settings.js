@@ -4,8 +4,10 @@ import { t } from '../i18n.js';
 import { esc, toast, confirmSheet } from '../ui.js';
 import { icon } from '../icons.js';
 import { loadDemo } from '../demo.js';
+import * as bank from '../bank.js';
+import { fmtAgo } from '../i18n.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 let installEvent = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
 
@@ -14,6 +16,26 @@ const seg = (name, value, options) => `<div class="seg" role="radiogroup">${opti
 
 const row = (label, control, hint = '') => `<div class="set-row"><div class="set-label"><span>${label}</span>${hint ? `<small>${hint}</small>` : ''}</div><div class="set-control">${control}</div></div>`;
 const status = (ic, label, phase) => `<div class="set-row is-muted"><div class="set-label"><span>${icon(ic)}${label}</span></div><span class="set-status">${t('set.notConfigured', { n: phase })}</span></div>`;
+
+function bankGroup() {
+  const sec = store.secrets();
+  const b = store.settings().bank;
+  const state = !bank.isConfigured() ? t('bank.notSet')
+    : b.updatedAt ? t('bank.synced', { when: fmtAgo(b.updatedAt) }) : t('bank.never');
+  const pw = (id, label, hint, set, auto) => `<div class="set-row"><div class="set-label"><label for="${id}">${label}</label><small>${hint}</small></div>
+    <div class="set-control"><input id="${id}" type="password" autocomplete="${auto}" spellcheck="false" autocapitalize="off" placeholder="${set ? t('set.saved') : ''}"></div></div>`;
+  return `<div class="set-group" id="bank"><h2>${t('set.bank')}</h2>
+    ${row(t('set.bankStatus'), `<span class="set-status">${esc(state)}</span>`)}
+    ${pw('set-gh', t('set.ghToken'), t('set.ghTokenHint'), !!sec.ghToken, 'off')}
+    ${pw('set-pass', t('set.passphrase'), t('set.passphraseHint'), !!sec.passphrase, 'new-password')}
+    <p class="field-error" id="bank-err" role="alert"></p>
+    <div class="set-buttons">
+      <button type="button" class="btn btn-primary" data-action="bank-save">${icon('lock')}<span>${t('set.saveBank')}</span></button>
+      ${bank.isConfigured() ? `<button type="button" class="btn btn-soft" data-action="go" data-route="finance">${icon('finance')}<span>${t('nav.finance')}</span></button>
+      <button type="button" class="btn btn-quiet danger" data-action="bank-forget">${t('set.forgetBank')}</button>` : ''}
+    </div>
+  </div>`;
+}
 
 export function render() {
   const s = store.settings();
@@ -47,9 +69,10 @@ export function render() {
       ${row('', `<button type="button" class="btn btn-quiet danger" data-action="reset">${icon('trash')}<span>${t('set.reset')}</span></button>`)}
     </div>
 
+    ${bankGroup()}
+
     <div class="set-group"><h2>${t('set.security')}</h2>
       ${status('lock', t('set.pin'), 6)}
-      ${status('sync', t('set.sync'), 6)}
     </div>
 
     <div class="set-group"><h2>${t('set.integrations')}</h2>
@@ -102,6 +125,22 @@ export function handleAction(action, el, ctx) {
     case 'demo-clear': store.clearDemo(); toast(t('set.demoCleared')); return true;
     case 'reset': confirmSheet(t('set.resetConfirm'), t('set.reset')).then((ok) => { if (ok) { store.resetAll(); toast(t('set.resetDone')); } }); return true;
     case 'install': installEvent?.prompt(); installEvent = null; return true;
+    case 'bank-save': {
+      const gh = document.getElementById('set-gh').value.trim();
+      const pass = document.getElementById('set-pass').value;
+      const err = document.getElementById('bank-err');
+      const sec = store.secrets();
+      if (gh && !/^(github_pat_|ghp_)/.test(gh)) { err.textContent = t('set.tokenFormat'); return true; }
+      if (pass && pass.length < 12) { err.textContent = t('set.short'); return true; }
+      if ((!gh && !sec.ghToken) || (!pass && !sec.passphrase)) { err.textContent = t('f.required'); return true; }
+      store.setSecrets({ ...(gh ? { ghToken: gh } : {}), ...(pass ? { passphrase: pass } : {}) });
+      toast(t('set.bankSaved'));
+      bank.pull().catch((e) => toast(t(`bank.err.${e.code || 'github'}`)));
+      return true;
+    }
+    case 'bank-forget':
+      confirmSheet(t('set.forgetConfirm'), t('set.forgetBank')).then((ok) => { if (ok) store.setSecrets({ ghToken: null, passphrase: null }); });
+      return true;
     default: return false;
   }
 }

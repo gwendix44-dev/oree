@@ -108,6 +108,38 @@ const fr = {
   'ob.name': 'Comment veux-tu qu’on t’appelle ?', 'ob.optional': 'Facultatif', 'ob.demo': 'Charger des exemples fictifs pour découvrir l’appli',
   'ob.start': 'Commencer',
 
+
+  'cat.transfer': 'Virement interne',
+  'fin.prev': 'Mois précédent', 'fin.next': 'Mois suivant', 'fin.accounts': 'Comptes Revolut', 'fin.total': 'Total',
+  'fin.byCategory': 'Dépenses par catégorie', 'fin.budgetOf': '{v} sur {b}', 'fin.budgetLeft': 'reste {v}', 'fin.budgetOver': 'dépassé de {v}',
+  'fin.pace': 'en avance sur le rythme du mois', 'fin.setBudget': 'Budget mensuel', 'fin.budgetHint': 'Laisse vide pour ne pas fixer de budget.',
+  'fin.budgetFor': 'Budget : {c}', 'fin.operations': 'Opérations', 'fin.search': 'Rechercher une opération', 'fin.allCats': 'Toutes les catégories',
+  'fin.noOps': 'Aucune opération ce mois-ci.', 'fin.noMatch': 'Aucune opération ne correspond.', 'fin.pending': 'En attente',
+  'fin.manual': 'Saisie manuelle', 'fin.bankLocked': 'Montant, date et libellé viennent de Revolut : seule la catégorie se modifie.',
+  'fin.learnNote': 'Les prochaines opérations « {l} » iront aussi dans cette catégorie.', 'fin.vsPrev': '{v} de dépenses par rapport au mois dernier',
+  'fin.alerts': 'À surveiller', 'fin.alertOver': '{c} : budget dépassé', 'fin.alertNear': '{c} : {p} % du budget utilisé', 'fin.excluded': 'Les virements internes ne comptent ni en revenus ni en dépenses.',
+  'bank.title': 'Revolut', 'bank.notSet': 'Relie Revolut pour suivre tes dépenses automatiquement.', 'bank.setup': 'Configurer',
+  'bank.synced': 'Mis à jour {when}', 'bank.never': 'Pas encore synchronisé', 'bank.refresh': 'Actualiser',
+  'bank.queued': 'Demande envoyée à GitHub…', 'bank.in_progress': 'Lecture de Revolut en cours…', 'bank.completed': 'Import des opérations…',
+  'bank.done': 'Opérations à jour.', 'bank.connect': 'Connecter Revolut', 'bank.reconnect': 'Renouveler l’accès Revolut',
+  'bank.expires': 'Accès Revolut à renouveler dans {n} jours.', 'bank.expired': 'Accès Revolut expiré : renouvelle-le pour reprendre la synchro.',
+  'bank.limit': 'Revolut limite les lectures à environ 4 par jour, synchros automatiques comprises (7h40, 12h40, 19h40).',
+  'bank.partial': 'Certains comptes n’ont pas pu être lus lors de la dernière synchro.',
+  'bank.err.no_token': 'Ajoute ton jeton GitHub et ta phrase secrète dans Réglages.', 'bank.err.bad_token': 'Jeton GitHub refusé : vérifie-le dans Réglages.',
+  'bank.err.forbidden': 'Le jeton GitHub n’a pas accès au dépôt oree-data (droits Contents et Actions nécessaires).', 'bank.err.missing': 'Fichier introuvable dans oree-data.',
+  'bank.err.bad_passphrase': 'Phrase secrète incorrecte : impossible de lire tes données.', 'bank.err.offline': 'Pas de connexion internet.',
+  'bank.err.run_failed': 'La synchro a échoué sur GitHub.', 'bank.err.runLink': 'Voir le détail', 'bank.err.timeout': 'La synchro dure plus de 4 minutes. Réessaie plus tard.',
+  'bank.err.bad_state': 'Ce retour ne correspond pas à la demande en cours. Relance la connexion depuis Orée.', 'bank.err.no_auth_url': 'Le lien Revolut n’a pas été créé. Réessaie.',
+  'bank.err.github': 'GitHub ne répond pas correctement. Réessaie.',
+  'set.bank': 'Banque (Revolut)', 'set.ghToken': 'Jeton GitHub', 'set.ghTokenHint': 'Accès au dépôt privé oree-data uniquement. Gardé sur cet appareil.',
+  'set.passphrase': 'Phrase secrète', 'set.passphraseHint': 'La même que le secret OREE_PASSPHRASE sur GitHub, 12 caractères minimum. Gardée sur cet appareil.',
+  'set.saveBank': 'Enregistrer sur cet appareil', 'set.bankSaved': 'Enregistré sur cet appareil.', 'set.forgetBank': 'Oublier sur cet appareil',
+  'set.forgetConfirm': 'Le jeton et la phrase secrète seront effacés de cet appareil. Tes opérations déjà importées restent. Continuer ?',
+  'set.saved': 'Enregistré', 'set.short': 'La phrase secrète doit faire au moins 12 caractères.', 'set.tokenFormat': 'Un jeton GitHub commence par github_pat_ ou ghp_.',
+  'set.bankStatus': 'État',
+  'bq.title': 'Connexion à Revolut', 'bq.working': 'Finalisation de l’accès Revolut…', 'bq.denied': 'Accès refusé ou annulé dans Revolut.',
+  'bq.done': 'Revolut est relié. Tes opérations sont dans Finances.', 'bq.back': 'Aller aux finances', 'bq.retry': 'Retour aux réglages',
+  'bq.notConfigured': 'Cet appareil n’a pas tes identifiants (jeton GitHub et phrase secrète). Termine la connexion sur l’appareil où tu l’as lancée.',
   'demo': 'Démo', 'demo.banner': 'Des exemples fictifs sont affichés.', 'offline': 'Hors ligne : tes modifications sont enregistrées sur l’appareil.',
   'unit.h': 'h', 'unit.kg': 'kg', 'unit.l': 'L', 'unit.ml': 'ml',
 };
@@ -215,6 +247,38 @@ const en = {
   'ob.name': 'What should we call you?', 'ob.optional': 'Optional', 'ob.demo': 'Load fictional examples to discover the app',
   'ob.start': 'Get started',
 
+
+  'cat.transfer': 'Internal transfer',
+  'fin.prev': 'Previous month', 'fin.next': 'Next month', 'fin.accounts': 'Revolut accounts', 'fin.total': 'Total',
+  'fin.byCategory': 'Spending by category', 'fin.budgetOf': '{v} of {b}', 'fin.budgetLeft': '{v} left', 'fin.budgetOver': '{v} over',
+  'fin.pace': 'ahead of the month’s pace', 'fin.setBudget': 'Monthly budget', 'fin.budgetHint': 'Leave empty for no budget.',
+  'fin.budgetFor': 'Budget: {c}', 'fin.operations': 'Transactions', 'fin.search': 'Search transactions', 'fin.allCats': 'All categories',
+  'fin.noOps': 'No transactions this month.', 'fin.noMatch': 'No matching transactions.', 'fin.pending': 'Pending',
+  'fin.manual': 'Manual entry', 'fin.bankLocked': 'Amount, date and label come from Revolut: only the category can change.',
+  'fin.learnNote': 'Future “{l}” transactions will go to this category too.', 'fin.vsPrev': '{v} spending vs last month',
+  'fin.alerts': 'Watch', 'fin.alertOver': '{c}: over budget', 'fin.alertNear': '{c}: {p}% of budget used', 'fin.excluded': 'Internal transfers count as neither income nor spending.',
+  'bank.title': 'Revolut', 'bank.notSet': 'Link Revolut to track your spending automatically.', 'bank.setup': 'Set up',
+  'bank.synced': 'Updated {when}', 'bank.never': 'Not synced yet', 'bank.refresh': 'Refresh',
+  'bank.queued': 'Request sent to GitHub…', 'bank.in_progress': 'Reading Revolut…', 'bank.completed': 'Importing transactions…',
+  'bank.done': 'Transactions up to date.', 'bank.connect': 'Connect Revolut', 'bank.reconnect': 'Renew Revolut access',
+  'bank.expires': 'Revolut access to renew in {n} days.', 'bank.expired': 'Revolut access expired: renew it to resume syncing.',
+  'bank.limit': 'Revolut allows about 4 reads a day, automatic syncs included (7:40, 12:40, 19:40).',
+  'bank.partial': 'Some accounts could not be read during the last sync.',
+  'bank.err.no_token': 'Add your GitHub token and passphrase in Settings.', 'bank.err.bad_token': 'GitHub token refused: check it in Settings.',
+  'bank.err.forbidden': 'The GitHub token cannot access oree-data (Contents and Actions permissions needed).', 'bank.err.missing': 'File not found in oree-data.',
+  'bank.err.bad_passphrase': 'Wrong passphrase: your data cannot be read.', 'bank.err.offline': 'No internet connection.',
+  'bank.err.run_failed': 'The sync failed on GitHub.', 'bank.err.runLink': 'See details', 'bank.err.timeout': 'The sync is taking over 4 minutes. Try again later.',
+  'bank.err.bad_state': 'This return does not match the current request. Restart the connection from Orée.', 'bank.err.no_auth_url': 'The Revolut link was not created. Try again.',
+  'bank.err.github': 'GitHub is not responding properly. Try again.',
+  'set.bank': 'Bank (Revolut)', 'set.ghToken': 'GitHub token', 'set.ghTokenHint': 'Access to the private oree-data repository only. Kept on this device.',
+  'set.passphrase': 'Passphrase', 'set.passphraseHint': 'Same as the OREE_PASSPHRASE secret on GitHub, at least 12 characters. Kept on this device.',
+  'set.saveBank': 'Save on this device', 'set.bankSaved': 'Saved on this device.', 'set.forgetBank': 'Forget on this device',
+  'set.forgetConfirm': 'The token and passphrase will be erased from this device. Imported transactions stay. Continue?',
+  'set.saved': 'Saved', 'set.short': 'The passphrase must be at least 12 characters.', 'set.tokenFormat': 'A GitHub token starts with github_pat_ or ghp_.',
+  'set.bankStatus': 'Status',
+  'bq.title': 'Connecting Revolut', 'bq.working': 'Finishing Revolut access…', 'bq.denied': 'Access refused or cancelled in Revolut.',
+  'bq.done': 'Revolut is linked. Your transactions are in Finance.', 'bq.back': 'Go to Finance', 'bq.retry': 'Back to Settings',
+  'bq.notConfigured': 'This device lacks your credentials (GitHub token and passphrase). Finish on the device where you started.',
   'demo': 'Demo', 'demo.banner': 'Fictional examples are shown.', 'offline': 'Offline: your changes are saved on this device.',
   'unit.h': 'h', 'unit.kg': 'kg', 'unit.l': 'L', 'unit.ml': 'ml',
 };
@@ -251,3 +315,14 @@ export const fmtHours = (h) => {
 };
 
 export const fmtLitres = (ml) => `${fmtNumber(ml / 1000, 2)} L`;
+
+// « il y a 5 min », « hier à 19h40 »…
+export function fmtAgo(iso) {
+  if (!iso) return '';
+  const d = new Date(iso); const diff = (Date.now() - d) / 60000;
+  const rtf = new Intl.RelativeTimeFormat(lang() === 'en' ? 'en' : 'fr', { numeric: 'auto' });
+  if (diff < 1) return rtf.format(0, 'minute');
+  if (diff < 60) return rtf.format(-Math.round(diff), 'minute');
+  if (diff < 60 * 20) return rtf.format(-Math.round(diff / 60), 'hour');
+  return fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}

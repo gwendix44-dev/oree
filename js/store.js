@@ -7,7 +7,7 @@ const STORE = 'collections';
 
 export const COLLECTIONS = [
   'tasks', 'priorities', 'habits', 'habitLogs', 'events', 'reminders',
-  'transactions', 'goals', 'steps', 'health', 'journal', 'moods',
+  'transactions', 'goals', 'steps', 'health', 'journal', 'moods', 'bankAccounts',
 ];
 
 export const DEFAULT_WIDGETS = [
@@ -29,9 +29,12 @@ const DEFAULT_SETTINGS = {
   waterGoal: 2000,
   widgets: DEFAULT_WIDGETS,
   onboarded: false,
+  budgets: {},          // { catégorie: plafond mensuel en centimes }
+  categoryRules: {},    // { libellé normalisé: catégorie } appris des corrections
+  bank: { repo: 'gwendix44-dev/oree-data', lastPull: null, updatedAt: null, validUntil: null, status: null, errors: [] },
 };
 
-const state = { settings: { ...DEFAULT_SETTINGS } };
+const state = { settings: { ...DEFAULT_SETTINGS }, secrets: {} };
 COLLECTIONS.forEach((c) => (state[c] = []));
 
 const listeners = new Set();
@@ -73,6 +76,7 @@ export async function init() {
     for (const c of COLLECTIONS) state[c] = (await idbGet(c)) || [];
     const s = await idbGet('settings');
     state.settings = mergeSettings(s);
+    state.secrets = (await idbGet('secrets')) || {};
   } catch (e) {
     console.warn('IndexedDB indisponible, données en mémoire seulement', e);
     memoryOnly = true;
@@ -81,6 +85,7 @@ export async function init() {
 
 function mergeSettings(s) {
   const merged = { ...DEFAULT_SETTINGS, ...(s || {}) };
+  merged.bank = { ...DEFAULT_SETTINGS.bank, ...(s?.bank || {}) };
   // Ajoute les widgets apparus dans une nouvelle version, sans perdre l'ordre choisi.
   const known = new Set(merged.widgets.map((w) => w.id));
   DEFAULT_WIDGETS.forEach((w) => { if (!known.has(w.id)) merged.widgets.push({ ...w }); });
@@ -131,6 +136,28 @@ export function update(col, id, patch) {
   emit({ col, type: 'update', id });
 }
 
+// Ajoute ou met à jour un élément dont l'identifiant vient de l'extérieur (banque).
+// Ne déclenche qu'un seul événement pour tout un lot.
+export function upsertMany(col, records) {
+  const now = new Date().toISOString();
+  const index = new Map(state[col].map((r, i) => [r.id, i]));
+  const next = [...state[col]];
+  records.forEach((data) => {
+    const i = index.get(data.id);
+    if (i == null) { index.set(data.id, next.length); next.push({ createdAt: now, updatedAt: now, deletedAt: null, demo: false, ...data }); }
+    else next[i] = { ...next[i], ...data, updatedAt: now };
+  });
+  state[col] = next;
+  schedule(col);
+  emit({ col, type: 'upsert' });
+}
+
+export function replaceAll(col, records) {
+  state[col] = records;
+  schedule(col);
+  emit({ col, type: 'replace' });
+}
+
 export function remove(col, id) {
   update(col, id, { deletedAt: new Date().toISOString() });
 }
@@ -140,6 +167,15 @@ export function setSettings(patch) {
   state.settings = { ...state.settings, ...patch };
   schedule('settings');
   emit({ col: 'settings', type: 'update' });
+}
+
+// Secrets de cet appareil (jeton GitHub, phrase secrète) : jamais exportés.
+export const secrets = () => state.secrets;
+export function setSecrets(patch) {
+  state.secrets = { ...state.secrets, ...patch };
+  Object.keys(state.secrets).forEach((k) => { if (!state.secrets[k]) delete state.secrets[k]; });
+  schedule('secrets');
+  emit({ col: 'secrets', type: 'update' });
 }
 
 // Données de démonstration : toujours marquées demo:true, supprimables d'un coup.
@@ -169,6 +205,7 @@ export function importAll(data) {
 export function resetAll() {
   COLLECTIONS.forEach((c) => { state[c] = []; schedule(c); });
   state.settings = { ...DEFAULT_SETTINGS, widgets: DEFAULT_WIDGETS.map((w) => ({ ...w })) };
-  schedule('settings');
+  state.secrets = {};
+  schedule('settings'); schedule('secrets');
   emit({ col: '*', type: 'reset' });
 }

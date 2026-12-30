@@ -93,14 +93,38 @@ export function upcomingReminders(limit = 5) {
 }
 
 // ---------- Finances (centimes entiers) ----------
-export function monthFinance(year, month) {
+// Les virements entre tes propres comptes (vers une poche, l'épargne…) ne sont ni des revenus ni des dépenses.
+export const countsInBudget = (t) => t.category !== 'transfer';
+
+export function monthTransactions(year, month) {
   const prefix = `${year}-${pad(month + 1)}`;
+  return store.all('transactions').filter((t) => t.date?.startsWith(prefix));
+}
+
+export function monthFinance(year, month) {
   let income = 0, expense = 0;
-  store.all('transactions').forEach((t) => {
-    if (!t.date?.startsWith(prefix)) return;
+  monthTransactions(year, month).forEach((t) => {
+    if (!countsInBudget(t)) return;
     if (t.kind === 'income') income += t.amount; else expense += t.amount;
   });
   return { income, expense, balance: income - expense };
+}
+
+// Dépenses par catégorie, triées de la plus grosse à la plus petite.
+export function expensesByCategory(year, month) {
+  const map = {};
+  monthTransactions(year, month).forEach((t) => {
+    if (t.kind !== 'expense' || !countsInBudget(t)) return;
+    map[t.category || 'other'] = (map[t.category || 'other'] || 0) + t.amount;
+  });
+  return Object.entries(map).map(([category, amount]) => ({ category, amount })).sort((a, b) => b.amount - a.amount);
+}
+
+// Part du mois écoulée (pour savoir si un budget est en avance sur le rythme).
+export function monthElapsed(year, month, now = new Date()) {
+  if (year !== now.getFullYear() || month !== now.getMonth()) return (year < now.getFullYear() || (year === now.getFullYear() && month < now.getMonth())) ? 1 : 0;
+  const days = new Date(year, month + 1, 0).getDate();
+  return (now.getDate() - 1 + now.getHours() / 24) / days;
 }
 
 export function currentMonthFinance() {

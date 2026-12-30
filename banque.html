@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Orée — Revolut</title>
+  <meta name="theme-color" content="#0D1410">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <script>try{var s=JSON.parse(localStorage.getItem('oree-theme')||'null');document.documentElement.dataset.theme=(s==='light'||(s!=='dark'&&!matchMedia('(prefers-color-scheme: dark)').matches))?'light':'dark'}catch(e){}</script>
+</head>
+<body>
+  <main class="bq" style="max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 48px) 20px 48px">
+    <div class="soon-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div>
+    <h1 class="page-title" id="bq-title" style="margin-top:16px"></h1>
+    <p class="soon-text" id="bq-msg" role="status" style="margin-top:12px"></p>
+    <div class="bar gold" id="bq-bar" style="margin-top:20px;max-width:320px"><i style="width:10%"></i></div>
+    <p style="margin-top:24px"><a class="btn btn-primary" id="bq-link" href="./#/finance" hidden></a></p>
+  </main>
+  <script type="module">
+    import * as store from './js/store.js';
+    import * as bank from './js/bank.js';
+    import { t } from './js/i18n.js';
+
+    const $ = (id) => document.getElementById(id);
+    const bar = $('bq-bar').firstElementChild;
+    const say = (key, pct) => { $('bq-msg').textContent = t(key); if (pct != null) bar.style.width = pct + '%'; };
+    const link = (key, href) => { const a = $('bq-link'); a.textContent = t(key); a.href = href; a.hidden = false; $('bq-bar').hidden = true; };
+
+    await store.init();
+    document.documentElement.lang = store.settings().lang || 'fr';
+    $('bq-title').textContent = t('bq.title');
+
+    const p = new URLSearchParams(location.search);
+    // Retire le code de l'adresse : il ne doit pas rester dans l'historique.
+    history.replaceState(null, '', location.pathname);
+
+    if (p.get('error') || !p.get('code')) { say('bq.denied'); link('bq.retry', './#/settings'); }
+    else if (!bank.isConfigured()) { say('bq.notConfigured'); link('bq.retry', './#/settings'); }
+    else {
+      say('bq.working', 15);
+      try {
+        await bank.finish({ code: p.get('code'), state: p.get('state') }, (step) => say(`bank.${step}`, step === 'queued' ? 30 : step === 'completed' ? 90 : 60));
+        say('bq.done', 100);
+        link('bq.back', './#/finance');
+        setTimeout(() => { location.href = './#/finance'; }, 1800);
+      } catch (e) {
+        $('bq-msg').textContent = t(`bank.err.${e.code || 'github'}`);
+        if (e.code === 'run_failed' && e.detail) { const a = document.createElement('a'); a.href = e.detail; a.target = '_blank'; a.rel = 'noopener'; a.className = 'link-btn'; a.textContent = t('bank.err.runLink'); $('bq-msg').append(' ', a); }
+        link('bq.retry', './#/settings');
+      }
+    }
+  </script>
+</body>
+</html>

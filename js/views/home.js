@@ -2,7 +2,7 @@
 import * as store from '../store.js';
 import * as calc from '../calc.js';
 import * as F from '../forms.js';
-import { t, fmtDate, fmtMoney, fmtTime, fmtHours, fmtNumber, fmtLitres, lang } from '../i18n.js';
+import { t, fmtDate, fmtMoney, fmtTime, fmtHours, fmtNumber, fmtLitres, fmtAgo, lang } from '../i18n.js';
 import { esc, demoTag, toast } from '../ui.js';
 import { icon } from '../icons.js';
 
@@ -191,8 +191,10 @@ function wFinance() {
   const d = new Date();
   const m = calc.currentMonthFinance();
   const prefix = calc.todayKey().slice(0, 7);
-  const tx = store.all('transactions').filter((x) => x.date?.startsWith(prefix)).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
-  if (!tx.length) return `<p class="empty">${t('fin.empty')}</p>${addBtn('fin-add', 'fin.add')}<p class="w-foot">${t('fin.phase')}</p>`;
+  const tx = store.all('transactions').filter((x) => x.date?.startsWith(prefix) && calc.countsInBudget(x)).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  const b = store.settings().bank;
+  const sync = b.updatedAt ? `<p class="w-foot">${icon('sync')}${t('bank.synced', { when: fmtAgo(b.updatedAt) })}</p>` : '';
+  if (!tx.length) return `<p class="empty">${t('fin.empty')}</p>${addBtn('fin-add', 'fin.add')}${sync}`;
   const max = Math.max(m.income, m.expense, 1);
   const hasDemo = tx.some((x) => x.demo);
   return `<div class="fin-balance">
@@ -207,7 +209,7 @@ function wFinance() {
       <span class="mini-time">${calc.parseDay(x.date).getDate()}</span>
       <span class="mini-main">${esc(x.label || t(`cat.${x.category}`))}${demoTag(x)}</span>
       <span class="mini-amount ${x.kind === 'income' ? 'pos' : ''}">${x.kind === 'income' ? '+' : '−'}${fmtMoney(x.amount)}</span></button></li>`).join('')}</ul>
-    ${addBtn('fin-add', 'fin.add')}`;
+    ${addBtn('fin-add', 'fin.add')}${sync}`;
 }
 
 function wHealth() {

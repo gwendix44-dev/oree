@@ -4,10 +4,12 @@ import * as calc from './calc.js';
 import { t, fmtDate } from './i18n.js';
 import { sheet, closeSheet, currentSheet, esc, toast } from './ui.js';
 import { icon } from './icons.js';
+import { learnCategory } from './bank.js';
+import { fmtMoney } from './i18n.js';
 
 const prioOptions = () => ['high', 'normal', 'low'].map((v) => ({ value: v, label: t(`f.prio.${v}`) }));
-const EXPENSE_CATS = ['food', 'subscriptions', 'transport', 'travel', 'leisure', 'shopping', 'health', 'other'];
-const INCOME_CATS = ['salary', 'missions', 'gift', 'otherIncome'];
+export const EXPENSE_CATS = ['food', 'subscriptions', 'transport', 'travel', 'leisure', 'shopping', 'health', 'other', 'transfer'];
+export const INCOME_CATS = ['salary', 'missions', 'gift', 'otherIncome', 'transfer'];
 
 export function editTask(id, preset = {}) {
   const rec = id ? store.get('tasks', id) : null;
@@ -88,6 +90,7 @@ export function editReminder(id) {
 
 export function editTransaction(id) {
   const rec = id ? store.get('transactions', id) : null;
+  if (rec?.source === 'revolut') return editBankTransaction(rec);
   const catOptions = (kind) => (kind === 'income' ? INCOME_CATS : EXPENSE_CATS).map((c) => ({ value: c, label: t(`cat.${c}`) }));
   const kind = rec?.kind || 'expense';
   sheet({
@@ -263,3 +266,21 @@ export function quickAdd(navigate) {
 }
 
 export const fmtDay = (k) => fmtDate(calc.parseDay(k), { weekday: 'short', day: 'numeric', month: 'short' });
+
+// Opération venue de Revolut : seule la catégorie se change, et la correction est retenue.
+function editBankTransaction(rec) {
+  const cats = rec.kind === 'income' ? INCOME_CATS : EXPENSE_CATS;
+  sheet({
+    title: rec.label,
+    body: `<div class="tx-head"><span class="big-num ${rec.kind === 'income' ? 'pos' : ''}">${rec.kind === 'income' ? '+' : '−'}${fmtMoney(rec.amount)}</span>
+      <span class="w-sub">${esc(fmtDay(rec.date))}${rec.pending ? `, ${t('fin.pending')}` : ''}${rec.info ? `<br>${esc(rec.info)}` : ''}</span></div>
+      <p class="sheet-note">${icon('lock')}<span>${t('fin.bankLocked')}</span></p>`,
+    values: { category: rec.category },
+    fields: [{ name: 'category', label: t('f.category'), type: 'select', options: cats.map((c) => ({ value: c, label: t(`cat.${c}`) })) }],
+    onSubmit: (d) => {
+      if (d.category === rec.category) return;
+      learnCategory(rec, d.category);
+      toast(t('fin.learnNote', { l: rec.label }));
+    },
+  });
+}
