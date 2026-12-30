@@ -1,0 +1,253 @@
+// Orée — textes français / anglais et formats locaux.
+import * as store from './store.js';
+
+const fr = {
+  'nav.home': "Aujourd'hui", 'nav.planning': 'Planning', 'nav.personal': 'Personnel', 'nav.work': 'Travail',
+  'nav.finance': 'Finances', 'nav.health': 'Santé', 'nav.goals': 'Objectifs', 'nav.vision': 'Vision',
+  'nav.learning': 'Apprendre', 'nav.travel': 'Voyages', 'nav.reviews': 'Bilans', 'nav.settings': 'Réglages',
+  'nav.more': 'Menu', 'nav.sections': 'Toutes les sections', 'nav.main': 'Navigation principale',
+
+  'greet.morning': 'Bonjour', 'greet.afternoon': 'Bon après-midi', 'greet.evening': 'Bonsoir', 'greet.night': 'Bonne nuit',
+  'home.progress': '{done} sur {total} faits aujourd’hui',
+  'home.progressEmpty': 'Rien de prévu pour l’instant. Ajoute une priorité pour donner un cap à ta journée.',
+  'home.progressAll': 'Tout est fait pour aujourd’hui.',
+  'home.customize': 'Personnaliser', 'home.done': 'Terminé', 'home.add': 'Ajouter',
+  'home.dayline': 'Ligne du jour', 'home.now': 'maintenant',
+  'home.customizeHint': 'Fais glisser une poignée pour déplacer un bloc. L’œil le masque ou l’affiche.',
+  'home.hidden': 'Masqué', 'home.show': 'Afficher', 'home.hide': 'Masquer', 'home.moveUp': 'Monter', 'home.moveDown': 'Descendre',
+  'home.wide': 'Pleine largeur', 'home.drag': 'Déplacer',
+
+  'w.priorities': 'Priorités du jour', 'w.agenda': 'Prochains rendez-vous', 'w.tasks': 'Tâches', 'w.habits': 'Habitudes',
+  'w.week': 'Cette semaine', 'w.finance': 'Finances du mois', 'w.health': 'Santé', 'w.goals': 'Objectifs en cours', 'w.reminders': 'Rappels',
+
+  'prio.add': 'Ajouter une priorité', 'prio.max': 'Trois priorités maximum : garde l’essentiel.',
+  'prio.empty': 'Quelles sont les trois choses qui feront de cette journée une réussite ?',
+
+  'agenda.empty': 'Aucun rendez-vous à venir.', 'agenda.add': 'Nouveau rendez-vous', 'agenda.today': "Aujourd'hui", 'agenda.tomorrow': 'Demain',
+  'agenda.allDay': 'Journée',
+
+  'tasks.stats': '{open} ouvertes', 'tasks.overdue': '{n} en retard', 'tasks.add': 'Ajouter une tâche pour aujourd’hui',
+  'tasks.empty': 'Aucune tâche ouverte.', 'tasks.more': '+ {n} autres', 'tasks.noDate': 'Sans date', 'tasks.late': 'En retard',
+
+  'habits.empty': 'Crée ta première habitude : boire de l’eau au réveil, lire 10 pages…', 'habits.add': 'Nouvelle habitude',
+  'habits.streak': '{n} j', 'habits.streakLabel': 'Série de {n} jours',
+
+  'week.prev': 'Semaine précédente', 'week.next': 'Semaine suivante', 'week.nothing': 'Rien de prévu ce jour-là.',
+  'week.events': '{n} rendez-vous', 'week.tasks': '{n} tâches',
+
+  'fin.balance': 'Solde du mois', 'fin.income': 'Revenus', 'fin.expense': 'Dépenses', 'fin.add': 'Ajouter une opération',
+  'fin.empty': 'Aucune opération ce mois-ci.', 'fin.phase': 'Budgets, épargne et rapports : phase 3.',
+
+  'health.water': 'Eau', 'health.waterOf': '{v} sur {g}', 'health.addWater': '+ 250 ml', 'health.removeWater': 'Retirer 250 ml',
+  'health.sleep': 'Sommeil', 'health.weight': 'Poids', 'health.log': 'Saisir', 'health.none': 'Pas encore saisi',
+
+  'goals.empty': 'Aucun objectif en cours.', 'goals.add': 'Nouvel objectif', 'goals.steps': '{done}/{total} étapes',
+  'goals.noSteps': 'Aucune étape', 'goals.due': 'pour le {d}', 'goals.late': 'Échéance dépassée',
+
+  'rem.empty': 'Aucun rappel.', 'rem.add': 'Nouveau rappel', 'rem.phase': 'Les notifications arriveront en phase 5.',
+
+  // Formulaires
+  'f.title': 'Titre', 'f.text': 'Texte', 'f.date': 'Date', 'f.time': 'Heure', 'f.start': 'Début', 'f.end': 'Fin',
+  'f.place': 'Lieu', 'f.notes': 'Notes', 'f.priority': 'Priorité', 'f.prio.high': 'Haute', 'f.prio.normal': 'Normale', 'f.prio.low': 'Basse',
+  'f.kind': 'Type', 'f.due': 'Échéance', 'f.amount': 'Montant (€)', 'f.label': 'Libellé', 'f.category': 'Catégorie',
+  'f.expense': 'Dépense', 'f.income': 'Revenu', 'f.name': 'Nom', 'f.description': 'Description',
+  'f.horizon': 'Horizon', 'f.h.short': 'Court terme', 'f.h.medium': 'Moyen terme', 'f.h.long': 'Long terme',
+  'f.domain': 'Domaine', 'f.stepsHint': 'Étapes (une par ligne)', 'f.hours': 'Heures de sommeil', 'f.kg': 'Poids (kg)',
+  'f.save': 'Enregistrer', 'f.cancel': 'Annuler', 'f.delete': 'Supprimer', 'f.close': 'Fermer', 'f.add': 'Ajouter',
+  'f.required': 'Ce champ est obligatoire.', 'f.badAmount': 'Saisis un montant positif, par exemple 12,50.',
+  'f.badNumber': 'Saisis un nombre valide.', 'f.endBeforeStart': 'La fin doit être après le début.',
+  'f.markDone': 'Marquer comme atteint', 'f.reopen': 'Rouvrir', 'f.addStep': 'Ajouter une étape',
+  'f.confirmDelete': 'Supprimer définitivement ?',
+
+  'dom.personal': 'Personnel', 'dom.pro': 'Professionnel', 'dom.finance': 'Financier', 'dom.health': 'Santé', 'dom.learning': 'Apprentissage',
+
+  'cat.food': 'Alimentation', 'cat.subscriptions': 'Abonnements', 'cat.transport': 'Transport', 'cat.travel': 'Voyages',
+  'cat.leisure': 'Loisirs', 'cat.shopping': 'Achats', 'cat.health': 'Santé', 'cat.other': 'Autre',
+  'cat.salary': 'Salaire', 'cat.missions': 'Missions', 'cat.gift': 'Don ou cadeau', 'cat.otherIncome': 'Autre revenu',
+
+  'qa.title': 'Ajouter', 'qa.task': 'Tâche', 'qa.priority': 'Priorité', 'qa.event': 'Rendez-vous', 'qa.reminder': 'Rappel',
+  'qa.transaction': 'Opération', 'qa.habit': 'Habitude', 'qa.goal': 'Objectif', 'qa.water': 'Verre d’eau',
+
+  'sheet.task': 'Tâche', 'sheet.priority': 'Priorité', 'sheet.event': 'Rendez-vous', 'sheet.reminder': 'Rappel',
+  'sheet.transaction': 'Opération', 'sheet.habit': 'Habitude', 'sheet.goal': 'Objectif', 'sheet.sleep': 'Sommeil', 'sheet.weight': 'Poids',
+
+  // Sections à venir
+  'soon.phase': 'Prévu en phase {n}', 'soon.already': 'Déjà utilisable depuis l’accueil :',
+  'soon.planning': 'Planning du jour, de la semaine et du mois, calendrier, tâches, rendez-vous, échéances et rappels.',
+  'soon.personal': 'Routines du matin et du soir, suivi des habitudes, journal, humeur, réflexions, dates importantes et notes.',
+  'soon.work': 'Projets, tâches, échéances, priorités, progression, objectifs professionnels, calendrier pro et idées.',
+  'soon.finance': 'Revenus, dépenses par catégorie, budgets, épargne, objectifs, portefeuille, patrimoine net et rapports mensuels.',
+  'soon.health': 'Séances et planification, historique des exercices, nutrition, eau, sommeil, poids, mensurations et progression.',
+  'soon.goals': 'Objectifs à court, moyen et long terme, avec description, échéance, priorité, étapes, progression et statut.',
+  'soon.vision': 'Tableau visuel de tes rêves : maison, destinations, ambitions, expériences, images importées et liste de vie.',
+  'soon.learning': 'Liste de lecture, livres terminés et à lire, formations, compétences, notes et ressources.',
+  'soon.travel': 'Destinations, voyages souhaités et à venir, itinéraires, budgets, dépenses et souvenirs.',
+  'soon.reviews': 'Bilans hebdomadaires, mensuels et annuels avec questions guidées et chiffres de la période.',
+  'soon.go': 'Aller à l’accueil',
+
+  // Réglages
+  'set.profile': 'Profil', 'set.name': 'Prénom affiché', 'set.nameHint': 'Utilisé dans le message d’accueil.',
+  'set.appearance': 'Apparence', 'set.theme': 'Thème', 'set.theme.auto': 'Automatique', 'set.theme.dark': 'Sombre', 'set.theme.light': 'Clair',
+  'set.lang': 'Langue', 'set.health': 'Santé', 'set.waterGoal': 'Objectif d’eau quotidien (ml)',
+  'set.home': 'Accueil', 'set.customizeHome': 'Personnaliser les blocs de l’accueil',
+  'set.data': 'Données', 'set.export': 'Exporter une sauvegarde', 'set.import': 'Importer une sauvegarde',
+  'set.exported': 'Sauvegarde téléchargée.', 'set.imported': 'Sauvegarde importée.', 'set.importError': 'Ce fichier n’est pas une sauvegarde Orée valide.',
+  'set.importConfirm': 'Importer remplacera toutes les données de cet appareil. Continuer ?',
+  'set.demo': 'Données de démonstration', 'set.demoLoad': 'Charger des données de démo', 'set.demoClear': 'Supprimer les données de démo',
+  'set.demoHint': 'Exemples fictifs pour essayer l’appli, toujours marqués « Démo ».', 'set.demoLoaded': 'Données de démo chargées.', 'set.demoCleared': 'Données de démo supprimées.',
+  'set.reset': 'Tout effacer sur cet appareil', 'set.resetConfirm': 'Toutes tes données seront effacées de cet appareil. Cette action est irréversible. Continuer ?',
+  'set.resetDone': 'Données effacées.',
+  'set.security': 'Sécurité et synchronisation', 'set.pin': 'Code PIN', 'set.sync': 'Synchronisation GitHub chiffrée',
+  'set.integrations': 'Intégrations', 'set.gcal': 'Google Agenda', 'set.gmail': 'Gmail',
+  'set.notConfigured': 'Pas encore développé, phase {n}', 'set.storage': 'Stockage',
+  'set.storageLocal': 'Tes données sont enregistrées sur cet appareil uniquement, jusqu’à la synchronisation (phase 6). Exporte une sauvegarde régulièrement.',
+  'set.version': 'Version {v}', 'set.install': 'Installer l’appli',
+
+  // Accueil premier lancement
+  'ob.title': 'Bienvenue dans Orée', 'ob.text': 'Ton espace pour organiser ta vie. Tout reste sur cet appareil.',
+  'ob.name': 'Comment veux-tu qu’on t’appelle ?', 'ob.optional': 'Facultatif', 'ob.demo': 'Charger des exemples fictifs pour découvrir l’appli',
+  'ob.start': 'Commencer',
+
+  'demo': 'Démo', 'demo.banner': 'Des exemples fictifs sont affichés.', 'offline': 'Hors ligne : tes modifications sont enregistrées sur l’appareil.',
+  'unit.h': 'h', 'unit.kg': 'kg', 'unit.l': 'L', 'unit.ml': 'ml',
+};
+
+const en = {
+  'nav.home': 'Today', 'nav.planning': 'Planning', 'nav.personal': 'Personal', 'nav.work': 'Work',
+  'nav.finance': 'Finance', 'nav.health': 'Health', 'nav.goals': 'Goals', 'nav.vision': 'Vision',
+  'nav.learning': 'Learning', 'nav.travel': 'Travel', 'nav.reviews': 'Reviews', 'nav.settings': 'Settings',
+  'nav.more': 'Menu', 'nav.sections': 'All sections', 'nav.main': 'Main navigation',
+
+  'greet.morning': 'Good morning', 'greet.afternoon': 'Good afternoon', 'greet.evening': 'Good evening', 'greet.night': 'Good night',
+  'home.progress': '{done} of {total} done today',
+  'home.progressEmpty': 'Nothing planned yet. Add a priority to give your day a direction.',
+  'home.progressAll': 'Everything is done for today.',
+  'home.customize': 'Customize', 'home.done': 'Done', 'home.add': 'Add',
+  'home.dayline': 'Day line', 'home.now': 'now',
+  'home.customizeHint': 'Drag a handle to move a block. The eye hides or shows it.',
+  'home.hidden': 'Hidden', 'home.show': 'Show', 'home.hide': 'Hide', 'home.moveUp': 'Move up', 'home.moveDown': 'Move down',
+  'home.wide': 'Full width', 'home.drag': 'Move',
+
+  'w.priorities': "Today's priorities", 'w.agenda': 'Upcoming appointments', 'w.tasks': 'Tasks', 'w.habits': 'Habits',
+  'w.week': 'This week', 'w.finance': 'This month’s money', 'w.health': 'Health', 'w.goals': 'Active goals', 'w.reminders': 'Reminders',
+
+  'prio.add': 'Add a priority', 'prio.max': 'Three priorities at most: keep what matters.',
+  'prio.empty': 'What three things would make today a success?',
+
+  'agenda.empty': 'No upcoming appointments.', 'agenda.add': 'New appointment', 'agenda.today': 'Today', 'agenda.tomorrow': 'Tomorrow',
+  'agenda.allDay': 'All day',
+
+  'tasks.stats': '{open} open', 'tasks.overdue': '{n} overdue', 'tasks.add': 'Add a task for today',
+  'tasks.empty': 'No open tasks.', 'tasks.more': '+ {n} more', 'tasks.noDate': 'No date', 'tasks.late': 'Overdue',
+
+  'habits.empty': 'Create your first habit: water when you wake up, read 10 pages…', 'habits.add': 'New habit',
+  'habits.streak': '{n} d', 'habits.streakLabel': '{n}-day streak',
+
+  'week.prev': 'Previous week', 'week.next': 'Next week', 'week.nothing': 'Nothing planned that day.',
+  'week.events': '{n} appointments', 'week.tasks': '{n} tasks',
+
+  'fin.balance': 'Month balance', 'fin.income': 'Income', 'fin.expense': 'Expenses', 'fin.add': 'Add a transaction',
+  'fin.empty': 'No transactions this month.', 'fin.phase': 'Budgets, savings and reports: phase 3.',
+
+  'health.water': 'Water', 'health.waterOf': '{v} of {g}', 'health.addWater': '+ 250 ml', 'health.removeWater': 'Remove 250 ml',
+  'health.sleep': 'Sleep', 'health.weight': 'Weight', 'health.log': 'Log', 'health.none': 'Not logged yet',
+
+  'goals.empty': 'No active goals.', 'goals.add': 'New goal', 'goals.steps': '{done}/{total} steps',
+  'goals.noSteps': 'No steps', 'goals.due': 'by {d}', 'goals.late': 'Past deadline',
+
+  'rem.empty': 'No reminders.', 'rem.add': 'New reminder', 'rem.phase': 'Notifications arrive in phase 5.',
+
+  'f.title': 'Title', 'f.text': 'Text', 'f.date': 'Date', 'f.time': 'Time', 'f.start': 'Start', 'f.end': 'End',
+  'f.place': 'Place', 'f.notes': 'Notes', 'f.priority': 'Priority', 'f.prio.high': 'High', 'f.prio.normal': 'Normal', 'f.prio.low': 'Low',
+  'f.kind': 'Type', 'f.due': 'Due date', 'f.amount': 'Amount (€)', 'f.label': 'Label', 'f.category': 'Category',
+  'f.expense': 'Expense', 'f.income': 'Income', 'f.name': 'Name', 'f.description': 'Description',
+  'f.horizon': 'Horizon', 'f.h.short': 'Short term', 'f.h.medium': 'Medium term', 'f.h.long': 'Long term',
+  'f.domain': 'Area', 'f.stepsHint': 'Steps (one per line)', 'f.hours': 'Hours of sleep', 'f.kg': 'Weight (kg)',
+  'f.save': 'Save', 'f.cancel': 'Cancel', 'f.delete': 'Delete', 'f.close': 'Close', 'f.add': 'Add',
+  'f.required': 'This field is required.', 'f.badAmount': 'Enter a positive amount, for example 12.50.',
+  'f.badNumber': 'Enter a valid number.', 'f.endBeforeStart': 'End must be after start.',
+  'f.markDone': 'Mark as achieved', 'f.reopen': 'Reopen', 'f.addStep': 'Add a step',
+  'f.confirmDelete': 'Delete permanently?',
+
+  'dom.personal': 'Personal', 'dom.pro': 'Professional', 'dom.finance': 'Financial', 'dom.health': 'Health', 'dom.learning': 'Learning',
+
+  'cat.food': 'Food', 'cat.subscriptions': 'Subscriptions', 'cat.transport': 'Transport', 'cat.travel': 'Travel',
+  'cat.leisure': 'Leisure', 'cat.shopping': 'Shopping', 'cat.health': 'Health', 'cat.other': 'Other',
+  'cat.salary': 'Salary', 'cat.missions': 'Assignments', 'cat.gift': 'Gift', 'cat.otherIncome': 'Other income',
+
+  'qa.title': 'Add', 'qa.task': 'Task', 'qa.priority': 'Priority', 'qa.event': 'Appointment', 'qa.reminder': 'Reminder',
+  'qa.transaction': 'Transaction', 'qa.habit': 'Habit', 'qa.goal': 'Goal', 'qa.water': 'Glass of water',
+
+  'sheet.task': 'Task', 'sheet.priority': 'Priority', 'sheet.event': 'Appointment', 'sheet.reminder': 'Reminder',
+  'sheet.transaction': 'Transaction', 'sheet.habit': 'Habit', 'sheet.goal': 'Goal', 'sheet.sleep': 'Sleep', 'sheet.weight': 'Weight',
+
+  'soon.phase': 'Planned for phase {n}', 'soon.already': 'Already available from Today:',
+  'soon.planning': 'Daily, weekly and monthly planning, calendar, tasks, appointments, deadlines and reminders.',
+  'soon.personal': 'Morning and evening routines, habit tracking, journal, mood, reflections, important dates and notes.',
+  'soon.work': 'Projects, tasks, deadlines, priorities, progress, career goals, work calendar and ideas.',
+  'soon.finance': 'Income, expenses by category, budgets, savings, goals, portfolio, net worth and monthly reports.',
+  'soon.health': 'Workouts and planning, exercise history, nutrition, water, sleep, weight, measurements and progress.',
+  'soon.goals': 'Short, medium and long-term goals with description, deadline, priority, steps, progress and status.',
+  'soon.vision': 'A visual board of your dreams: home, destinations, ambitions, experiences, imported images and bucket list.',
+  'soon.learning': 'Reading list, finished and upcoming books, courses, skills, notes and resources.',
+  'soon.travel': 'Destinations, wish list, upcoming trips, itineraries, budgets, expenses and memories.',
+  'soon.reviews': 'Weekly, monthly and yearly reviews with guided questions and the period’s figures.',
+  'soon.go': 'Go to Today',
+
+  'set.profile': 'Profile', 'set.name': 'Display name', 'set.nameHint': 'Used in the greeting.',
+  'set.appearance': 'Appearance', 'set.theme': 'Theme', 'set.theme.auto': 'Automatic', 'set.theme.dark': 'Dark', 'set.theme.light': 'Light',
+  'set.lang': 'Language', 'set.health': 'Health', 'set.waterGoal': 'Daily water goal (ml)',
+  'set.home': 'Today page', 'set.customizeHome': 'Customize the Today blocks',
+  'set.data': 'Data', 'set.export': 'Export a backup', 'set.import': 'Import a backup',
+  'set.exported': 'Backup downloaded.', 'set.imported': 'Backup imported.', 'set.importError': 'This file is not a valid Orée backup.',
+  'set.importConfirm': 'Importing will replace all data on this device. Continue?',
+  'set.demo': 'Demo data', 'set.demoLoad': 'Load demo data', 'set.demoClear': 'Remove demo data',
+  'set.demoHint': 'Fictional examples to try the app, always marked “Demo”.', 'set.demoLoaded': 'Demo data loaded.', 'set.demoCleared': 'Demo data removed.',
+  'set.reset': 'Erase everything on this device', 'set.resetConfirm': 'All your data will be erased from this device. This cannot be undone. Continue?',
+  'set.resetDone': 'Data erased.',
+  'set.security': 'Security and sync', 'set.pin': 'PIN code', 'set.sync': 'Encrypted GitHub sync',
+  'set.integrations': 'Integrations', 'set.gcal': 'Google Calendar', 'set.gmail': 'Gmail',
+  'set.notConfigured': 'Not built yet, phase {n}', 'set.storage': 'Storage',
+  'set.storageLocal': 'Your data is stored on this device only until sync arrives (phase 6). Export a backup regularly.',
+  'set.version': 'Version {v}', 'set.install': 'Install the app',
+
+  'ob.title': 'Welcome to Orée', 'ob.text': 'Your space to organise your life. Everything stays on this device.',
+  'ob.name': 'What should we call you?', 'ob.optional': 'Optional', 'ob.demo': 'Load fictional examples to discover the app',
+  'ob.start': 'Get started',
+
+  'demo': 'Demo', 'demo.banner': 'Fictional examples are shown.', 'offline': 'Offline: your changes are saved on this device.',
+  'unit.h': 'h', 'unit.kg': 'kg', 'unit.l': 'L', 'unit.ml': 'ml',
+};
+
+const dicts = { fr, en };
+export const lang = () => store.settings().lang || 'fr';
+const locale = () => (lang() === 'en' ? 'en-GB' : 'fr-FR');
+
+export function t(key, vars) {
+  let s = dicts[lang()][key] ?? fr[key] ?? key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+  return s;
+}
+
+export const fmtMoney = (cents, opts = {}) =>
+  new Intl.NumberFormat(locale(), { style: 'currency', currency: 'EUR', minimumFractionDigits: opts.round ? 0 : 2, maximumFractionDigits: opts.round ? 0 : 2 }).format(cents / 100);
+
+export const fmtNumber = (n, digits = 1) =>
+  new Intl.NumberFormat(locale(), { maximumFractionDigits: digits }).format(n);
+
+export const fmtDate = (d, opts) => new Intl.DateTimeFormat(locale(), opts).format(d);
+
+export const fmtTime = (hhmm) => {
+  if (!hhmm) return '';
+  if (lang() === 'fr') return hhmm.replace(':', 'h').replace(/h00$/, 'h');
+  const [h, m] = hhmm.split(':').map(Number);
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date(2000, 0, 1, h, m));
+};
+
+// Durée en heures décimales → « 7 h 30 »
+export const fmtHours = (h) => {
+  const hh = Math.floor(h); const mm = Math.round((h - hh) * 60);
+  return mm ? `${hh} h ${String(mm).padStart(2, '0')}` : `${hh} h`;
+};
+
+export const fmtLitres = (ml) => `${fmtNumber(ml / 1000, 2)} L`;

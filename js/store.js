@@ -1,0 +1,174 @@
+// Orée — couche de données. Seule porte d'entrée pour lire et écrire.
+// IndexedDB en écriture différée, état en mémoire, événements de changement.
+
+const DB_NAME = 'oree';
+const DB_VERSION = 1;
+const STORE = 'collections';
+
+export const COLLECTIONS = [
+  'tasks', 'priorities', 'habits', 'habitLogs', 'events', 'reminders',
+  'transactions', 'goals', 'steps', 'health', 'journal', 'moods',
+];
+
+export const DEFAULT_WIDGETS = [
+  { id: 'priorities', visible: true, wide: false },
+  { id: 'agenda', visible: true, wide: false },
+  { id: 'tasks', visible: true, wide: false },
+  { id: 'habits', visible: true, wide: false },
+  { id: 'week', visible: true, wide: true },
+  { id: 'finance', visible: true, wide: false },
+  { id: 'health', visible: true, wide: false },
+  { id: 'goals', visible: true, wide: false },
+  { id: 'reminders', visible: true, wide: false },
+];
+
+const DEFAULT_SETTINGS = {
+  name: '',
+  lang: 'fr',
+  theme: 'auto',
+  waterGoal: 2000,
+  widgets: DEFAULT_WIDGETS,
+  onboarded: false,
+};
+
+const state = { settings: { ...DEFAULT_SETTINGS } };
+COLLECTIONS.forEach((c) => (state[c] = []));
+
+const listeners = new Set();
+let db = null;
+let memoryOnly = false;
+const dirty = new Set();
+let flushTimer = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbGet(key) {
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(STORE).objectStore(STORE).get(key);
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+function idbPutMany(entries) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const os = tx.objectStore(STORE);
+    entries.forEach(([k, v]) => os.put(v, k));
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function init() {
+  try {
+    db = await openDB();
+    for (const c of COLLECTIONS) state[c] = (await idbGet(c)) || [];
+    const s = await idbGet('settings');
+    state.settings = mergeSettings(s);
+  } catch (e) {
+    console.warn('IndexedDB indisponible, données en mémoire seulement', e);
+    memoryOnly = true;
+  }
+}
+
+function mergeSettings(s) {
+  const merged = { ...DEFAULT_SETTINGS, ...(s || {}) };
+  // Ajoute les widgets apparus dans une nouvelle version, sans perdre l'ordre choisi.
+  const known = new Set(merged.widgets.map((w) => w.id));
+  DEFAULT_WIDGETS.forEach((w) => { if (!known.has(w.id)) merged.widgets.push({ ...w }); });
+  merged.widgets = merged.widgets.filter((w) => DEFAULT_WIDGETS.some((d) => d.id === w.id));
+  return merged;
+}
+
+function schedule(key) {
+  dirty.add(key);
+  if (memoryOnly) return;
+  clearTimeout(flushTimer);
+  flushTimer = setTimeout(flush, 120);
+}
+
+export async function flush() {
+  if (memoryOnly || !dirty.size) return;
+  const entries = [...dirty].map((k) => [k, state[k]]);
+  dirty.clear();
+  await idbPutMany(entries);
+}
+
+window.addEventListener('pagehide', () => { flush(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+function emit(detail) { listeners.forEach((fn) => fn(detail)); }
+export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+export const uid = () =>
+  (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
+// Lecture : jamais les éléments supprimés.
+export function all(col) { return state[col].filter((r) => !r.deletedAt); }
+export function get(col, id) { return state[col].find((r) => r.id === id && !r.deletedAt); }
+
+export function add(col, data) {
+  const now = new Date().toISOString();
+  const rec = { id: uid(), createdAt: now, updatedAt: now, deletedAt: null, demo: false, ...data };
+  state[col] = [...state[col], rec];
+  schedule(col);
+  emit({ col, type: 'add', id: rec.id });
+  return rec;
+}
+
+export function update(col, id, patch) {
+  const now = new Date().toISOString();
+  state[col] = state[col].map((r) => (r.id === id ? { ...r, ...patch, updatedAt: now } : r));
+  schedule(col);
+  emit({ col, type: 'update', id });
+}
+
+export function remove(col, id) {
+  update(col, id, { deletedAt: new Date().toISOString() });
+}
+
+export function settings() { return state.settings; }
+export function setSettings(patch) {
+  state.settings = { ...state.settings, ...patch };
+  schedule('settings');
+  emit({ col: 'settings', type: 'update' });
+}
+
+// Données de démonstration : toujours marquées demo:true, supprimables d'un coup.
+export function hasDemo() { return COLLECTIONS.some((c) => state[c].some((r) => r.demo && !r.deletedAt)); }
+export function clearDemo() {
+  COLLECTIONS.forEach((c) => {
+    if (state[c].some((r) => r.demo)) { state[c] = state[c].filter((r) => !r.demo); schedule(c); }
+  });
+  emit({ col: '*', type: 'clear-demo' });
+}
+
+// Sauvegarde : export / import JSON complet.
+export function exportAll() {
+  const data = { app: 'oree', version: 1, exportedAt: new Date().toISOString(), settings: state.settings };
+  COLLECTIONS.forEach((c) => (data[c] = state[c]));
+  return data;
+}
+
+export function importAll(data) {
+  if (!data || data.app !== 'oree') throw new Error('invalid');
+  COLLECTIONS.forEach((c) => { state[c] = Array.isArray(data[c]) ? data[c] : []; schedule(c); });
+  state.settings = mergeSettings(data.settings);
+  schedule('settings');
+  emit({ col: '*', type: 'import' });
+}
+
+export function resetAll() {
+  COLLECTIONS.forEach((c) => { state[c] = []; schedule(c); });
+  state.settings = { ...DEFAULT_SETTINGS, widgets: DEFAULT_WIDGETS.map((w) => ({ ...w })) };
+  schedule('settings');
+  emit({ col: '*', type: 'reset' });
+}
