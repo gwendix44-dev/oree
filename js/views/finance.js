@@ -8,12 +8,15 @@ import { esc, sheet, toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { CATEGORY, catColor, cvar } from '../theme.js';
 import * as C from '../charts.js';
+import { openAdvisor } from '../advisor.js';
 
 const now = new Date();
 const view = { year: now.getFullYear(), month: now.getMonth(), q: '', cat: '', syncing: null, error: null };
 
 const catPill = (c) => `<span class="pill" style="--pc:${catColor(c)}">${icon(CATEGORY[c]?.icon || 'menu')}</span>`;
 const SEARCH_IC = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>';
+
+const advBtn = () => `<button type="button" class="btn btn-primary" data-action="adv-open"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4z"/></svg><span>${t('adv.btn')}</span></button>`;
 
 // ---------- Solde Revolut ----------
 function hero() {
@@ -23,7 +26,7 @@ function hero() {
     return `<section class="hero-card">
       <span class="hero-label"><span class="pill sm" style="--pc:${cvar('green')}">${icon('wallet')}</span>${t('bank.title')}</span>
       <p class="wg-empty">${t('bank.notSet')}</p>
-      <div class="hero-actions"><a class="btn btn-primary" href="#/settings">${t('bank.setup')}</a></div>
+      <div class="hero-actions"><a class="btn btn-primary" href="#/settings">${t('bank.setup')}</a>${advBtn()}</div>
     </section>`;
   }
   const days = bank.consentDaysLeft();
@@ -45,6 +48,7 @@ function hero() {
     ${accounts.length ? `<p class="hero-num">${cut > 0 ? `${esc(money.slice(0, cut))}<small>${esc(money.slice(cut))}</small>` : esc(money)}</p>` : ''}
     ${notices.join('')}
     <div class="hero-actions">
+      ${advBtn()}
       ${accounts.length ? `<button type="button" class="btn btn-soft" data-action="bank-refresh" ${view.syncing ? 'disabled' : ''}>${icon('sync')}<span>${t('bank.refresh')}</span></button>` : ''}
       ${needConnect ? `<button type="button" class="btn ${accounts.length ? 'btn-quiet' : 'btn-primary'}" data-action="bank-connect" ${view.syncing ? 'disabled' : ''}>${icon('link')}<span>${t(accounts.length ? 'bank.reconnect' : 'bank.connect')}</span></button>` : ''}
     </div>
@@ -237,6 +241,7 @@ export function handleAction(action, el) {
       return true;
     }
     case 'fin-budget': setBudget(el.dataset.cat || null); return true;
+    case 'adv-open': openAdvisor(); return true;
     case 'fin-add': F.editTransaction(); return true;
     case 'fin-edit': F.editTransaction(el.dataset.id); return true;
     case 'bank-refresh': runBank((s) => bank.refresh(s)); return true;

@@ -113,6 +113,9 @@ const fr = {
 
 
   'cat.transfer': 'Virement interne',
+  'adv.btn': 'Conseiller', 'adv.title': 'Conseiller', 'adv.ask': 'Demander au conseiller', 'adv.open': 'Ouvrir le Conseiller',
+  'adv.copied': 'Résumé copié : colle-le dans le Conseiller (appui long, puis Coller).', 'adv.manual': 'Copie ce texte, puis colle-le dans le Conseiller.',
+  'adv.txQ': 'Est-ce que cette dépense est raisonnable pour moi ? « {l} », {a}, le {d}, catégorie {c}.',
   'fin.revolutBalance': 'Solde Revolut', 'fin.account': 'Compte', 'fin.vsPrevShort': '{v} par rapport au mois dernier', 'fin.daily': 'Dépenses par jour',
   'fin.avgDay': '{v} par jour en moyenne', 'fin.spent': 'dépensés', 'fin.budgets': 'Budgets',
   'fin.prev': 'Mois précédent', 'fin.next': 'Mois suivant', 'fin.accounts': 'Comptes Revolut', 'fin.total': 'Total',
@@ -257,6 +260,9 @@ const en = {
 
 
   'cat.transfer': 'Internal transfer',
+  'adv.btn': 'Advisor', 'adv.title': 'Advisor', 'adv.ask': 'Ask the advisor', 'adv.open': 'Open the Advisor',
+  'adv.copied': 'Summary copied: paste it in the Advisor (long press, then Paste).', 'adv.manual': 'Copy this text, then paste it in the Advisor.',
+  'adv.txQ': 'Is this expense reasonable for me? “{l}”, {a}, on {d}, category {c}.',
   'fin.revolutBalance': 'Revolut balance', 'fin.account': 'Account', 'fin.vsPrevShort': '{v} vs last month', 'fin.daily': 'Spending per day',
   'fin.avgDay': '{v} a day on average', 'fin.spent': 'spent', 'fin.budgets': 'Budgets',
   'fin.prev': 'Previous month', 'fin.next': 'Next month', 'fin.accounts': 'Revolut accounts', 'fin.total': 'Total',

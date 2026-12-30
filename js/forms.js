@@ -6,6 +6,7 @@ import { sheet, closeSheet, currentSheet, esc, toast } from './ui.js';
 import { icon } from './icons.js';
 import { learnCategory } from './bank.js';
 import { fmtMoney } from './i18n.js';
+import { openAdvisor } from './advisor.js';
 
 const prioOptions = () => ['high', 'normal', 'low'].map((v) => ({ value: v, label: t(`f.prio.${v}`) }));
 export const EXPENSE_CATS = ['food', 'subscriptions', 'transport', 'travel', 'leisure', 'shopping', 'health', 'other', 'transfer'];
@@ -274,7 +275,12 @@ function editBankTransaction(rec) {
     title: rec.label,
     body: `<div class="tx-head"><span class="big-num ${rec.kind === 'income' ? 'pos' : ''}">${rec.kind === 'income' ? '+' : '−'}${fmtMoney(rec.amount)}</span>
       <span class="w-sub">${esc(fmtDay(rec.date))}${rec.pending ? `, ${t('fin.pending')}` : ''}${rec.info ? `<br>${esc(rec.info)}` : ''}</span></div>
-      <p class="sheet-note">${icon('lock')}<span>${t('fin.bankLocked')}</span></p>`,
+      <p class="sheet-note">${icon('lock')}<span>${t('fin.bankLocked')}</span></p>
+      ${rec.kind === 'expense' ? `<button type="button" class="btn btn-soft full" data-adv style="margin-bottom:14px">${t('adv.ask')}</button>` : ''}`,
+    onOpen: (dlg) => dlg.querySelector('[data-adv]')?.addEventListener('click', () => {
+      closeSheet();
+      openAdvisor(t('adv.txQ', { l: rec.label, a: fmtMoney(rec.amount), d: fmtDay(rec.date), c: t(`cat.${rec.category}`) }));
+    }),
     values: { category: rec.category },
     fields: [{ name: 'category', label: t('f.category'), type: 'select', options: cats.map((c) => ({ value: c, label: t(`cat.${c}`) })) }],
     onSubmit: (d) => {
