@@ -4,7 +4,7 @@ import * as calc from '../calc.js';
 import * as bank from '../bank.js';
 import * as F from '../forms.js';
 import { t, fmtDate, fmtMoney, fmtAgo } from '../i18n.js';
-import { esc, sheet, toast } from '../ui.js';
+import { esc, sheet, toast, closeSheet } from '../ui.js';
 import { icon } from '../icons.js';
 import { CATEGORY, catColor, cvar } from '../theme.js';
 import * as C from '../charts.js';
@@ -58,6 +58,57 @@ function hero() {
     <span class="row-main"><span class="row-title">${esc(a.name || a.product || t('fin.account'))}</span>${a.ibanEnd ? `<span class="row-sub">···${esc(a.ibanEnd)}</span>` : ''}</span>
     <span class="row-val strong">${a.balance != null ? fmtMoney(a.balance) : '—'}</span></div>`).join('')}</div>
   <p class="group-foot">${t('bank.limit')}</p>` : ''}`;
+}
+
+// ---------- Reste à dépenser et chiffres rapides ----------
+function spendCard() {
+  const l = calc.leftToSpend();
+  const over = l.left != null && l.left < 0;
+  const fig = (label, v) => `<div class="qfig"><span>${label}</span><b>${fmtMoney(v)}</b></div>`;
+  return `<section class="hero-card spend-card" aria-labelledby="left-t">
+    <h2 id="left-t" class="hero-label"><span class="pill sm" style="--pc:${cvar(over ? 'red' : 'teal')}">${icon('wallet')}</span>${t(l.left == null ? 'fin.spentMonth' : 'fin.left')}</h2>
+    <p class="left-num" style="${over ? `color:${cvar('red')}` : ''}">${over ? '−' : ''}${fmtMoney(l.left == null ? l.month : Math.abs(l.left))}</p>
+    <p class="wg-sub">${l.left == null ? `<button type="button" class="link-btn" data-action="fin-alloc">${t('fin.noBudgetCta')}</button>`
+      : over ? t('fin.leftOver') : t('fin.perDayLeft', { v: fmtMoney(l.perDay) })}</p>
+    <div class="qfigs">${fig(t('fin.today'), l.today)}${fig(t('fin.week'), l.week)}${fig(t('fin.thisMonth'), l.month)}</div>
+  </section>`;
+}
+
+// ---------- Série sans achat et répartition ----------
+function duo() {
+  const st = calc.noSpendStreak();
+  const a = calc.toAllocate();
+  const streak = st ? `<section class="stat" style="--sc:${cvar('orange')}" aria-label="${t('fin.streak')}">
+      <span class="wg-title">${icon('flame')}<span>${t('fin.streak')}</span></span>
+      <span class="stat-num">${t(st.n === 1 ? 'fin.streakOne' : 'fin.streakN', { n: st.n })}</span>
+      <ol class="streak-dots" aria-label="${t('fin.streakWeek')}">${st.week.map((d) => `<li class="${d.free ? 'free' : ''}" title="${fmtDate(calc.parseDay(d.day), { weekday: 'long', day: 'numeric' })} : ${t(d.free ? 'fin.dayFree' : 'fin.dayBought')}"><i></i><span>${fmtDate(calc.parseDay(d.day), { weekday: 'narrow' })}</span></li>`).join('')}</ol>
+      <span class="stat-sub">${t(st.today ? 'fin.streakToday' : 'fin.streakBroken')}</span>
+    </section>` : '';
+  const done = a.income > 0 && a.left === 0;
+  const alloc = `<section class="stat" style="--sc:${cvar('green')}" aria-label="${t('fin.alloc')}">
+      <span class="wg-title">${icon('chart')}<span>${t('fin.alloc')}</span></span>
+      <span class="stat-num" style="${a.left < 0 ? `color:${cvar('red')}` : ''}">${a.left < 0 ? '−' : ''}${fmtMoney(Math.abs(a.left))}</span>
+      <span class="stat-sub">${!a.income ? t('fin.allocNoIncome') : done ? t('fin.allocDone') : a.left < 0 ? t('fin.allocOver') : t('fin.allocLeft', { v: fmtMoney(a.income) })}</span>
+      <button type="button" class="btn btn-soft" data-action="fin-alloc">${t('fin.allocBtn')}</button>
+    </section>`;
+  return `<div class="stat-grid duo">${streak}${alloc}</div>`;
+}
+
+// ---------- Cagnottes ----------
+function pots() {
+  const list = store.all('pots');
+  return `<div class="section-title"><h2>${t('fin.pots')}</h2><button type="button" class="text-btn" data-action="pot-edit">${t('home.add')}</button></div>
+    <div class="group">${list.length ? list.map((p) => {
+      const v = calc.potBalance(p);
+      const ratio = p.target && v != null ? Math.min(1, v / p.target) : 0;
+      const sub = [v == null ? t('fin.potMissing') : p.target ? t('fin.budgetOf', { v: fmtMoney(v), b: fmtMoney(p.target) }) : fmtMoney(v),
+        p.accountId ? t('fin.potLinked') : '', p.monthly ? t('fin.potMonthly', { v: fmtMoney(p.monthly) }) : ''].filter(Boolean).join(', ');
+      return `<button type="button" class="row" data-action="pot-edit" data-id="${p.id}">
+        <span class="pill" style="--pc:${cvar('mint')}">${icon('star')}</span>
+        <span class="row-main"><span class="row-title">${esc(p.name)}</span><span class="row-sub">${sub}</span></span>
+        ${p.target ? `<span class="row-val strong">${Math.round(ratio * 100)} %</span><span class="budget-ring">${C.ring(ratio, { size: 30, stroke: 4.5, color: cvar('mint') })}</span>` : ''}
+      </button>`;
+    }).join('') : `<p class="empty">${t('fin.potsEmpty')}</p>`}</div>`;
 }
 
 // ---------- Mois ----------
@@ -178,6 +229,9 @@ export function render() {
   return `<section class="finance">
     <header class="large-head"><h1 class="large-title">${t('nav.finance')}</h1></header>
     ${hero()}
+    ${spendCard()}
+    ${duo()}
+    ${pots()}
     ${monthBar()}
     ${stats()}
     ${dailyChart()}
@@ -217,6 +271,72 @@ function setBudget(category) {
   });
 }
 
+const isZero = (v) => /^0+([.,]0*)?$/.test(v.replace(/\s|€/g, ''));
+const toInput = (c) => (c ? (c / 100).toString().replace('.', ',') : '');
+
+// Répartir les revenus du mois entre budgets et cagnottes, jusqu'à 0 €.
+function allocate() {
+  const cats = F.EXPENSE_CATS.filter((c) => c !== 'transfer');
+  const list = store.all('pots');
+  const budgets = store.settings().budgets || {};
+  const fields = [
+    ...cats.map((c) => ({ name: `b_${c}`, label: t(`cat.${c}`), inputmode: 'decimal', placeholder: '0', half: true })),
+    ...list.map((p) => ({ name: `p_${p.id}`, label: t('fin.potField', { n: p.name }), inputmode: 'decimal', placeholder: '0', half: true })),
+  ];
+  const values = Object.fromEntries([...cats.map((c) => [`b_${c}`, toInput(budgets[c])]), ...list.map((p) => [`p_${p.id}`, toInput(p.monthly)])]);
+  const read = (form) => {
+    let b = 0, sv = 0;
+    fields.forEach((f) => { const v = calc.parseAmount(form.elements[f.name].value) || 0; if (f.name[0] === 'b') b += v; else sv += v; });
+    return calc.toAllocate(new Date(), b, sv);
+  };
+  const summary = (a) => `<b class="${a.left < 0 ? 'neg' : a.left === 0 && a.income ? 'ok' : ''}">${a.left < 0 ? '−' : ''}${fmtMoney(Math.abs(a.left))}</b>
+    <span>${!a.income ? t('fin.allocNoIncome') : a.left === 0 ? t('fin.allocDone') : a.left < 0 ? t('fin.allocOver') : t('fin.allocLeft', { v: fmtMoney(a.income) })}</span>`;
+  sheet({
+    title: t('fin.allocTitle'), fields, values, wide: true,
+    body: `<p class="field-hint">${t('fin.allocHint')}</p><div class="alloc-sum" role="status" aria-live="polite">${summary(calc.toAllocate())}</div>`,
+    onOpen: (dlg) => { const form = dlg.querySelector('form'); form.addEventListener('input', () => { dlg.querySelector('.alloc-sum').innerHTML = summary(read(form)); }); },
+    onSubmit: (d) => {
+      const errors = {}, nb = {}, monthly = {};
+      fields.forEach((f) => {
+        const raw = d[f.name] || '';
+        const v = !raw || isZero(raw) ? 0 : calc.parseAmount(raw);
+        if (v == null) { errors[f.name] = t('f.badAmount'); return; }
+        if (f.name[0] === 'b') { if (v) nb[f.name.slice(2)] = v; } else monthly[f.name.slice(2)] = v;
+      });
+      if (Object.keys(errors).length) return errors;
+      store.setSettings({ budgets: nb });
+      list.forEach((p) => { if ((p.monthly || 0) !== monthly[p.id]) store.update('pots', p.id, { monthly: monthly[p.id] || null }); });
+    },
+  });
+}
+
+function editPot(id) {
+  const p = id ? store.get('pots', id) : null;
+  const accounts = store.all('bankAccounts').filter((a) => !a.currency || a.currency === 'EUR');
+  sheet({
+    title: p ? p.name : t('fin.potNew'),
+    values: { name: p?.name || '', target: toInput(p?.target), monthly: toInput(p?.monthly), accountId: p?.accountId || '', amount: toInput(p?.amount) },
+    fields: [
+      { name: 'name', label: t('fin.potName'), required: true, maxlength: 40, placeholder: t('fin.potNamePh') },
+      { name: 'target', label: t('fin.potTarget'), inputmode: 'decimal', placeholder: '0', half: true },
+      { name: 'monthly', label: t('fin.potMonthlyField'), inputmode: 'decimal', placeholder: '0', half: true },
+      { name: 'accountId', label: t('fin.potSource'), type: 'select', options: [{ value: '', label: t('fin.potManual') },
+        ...accounts.map((a) => ({ value: a.id, label: `${a.name || a.product || t('fin.account')}${a.balance != null ? ` (${fmtMoney(a.balance)})` : ''}` }))] },
+      { name: 'amount', label: t('fin.potAmount'), inputmode: 'decimal', placeholder: '0', hint: t('fin.potAmountHint') },
+    ],
+    onSubmit: (d) => {
+      const errors = {}, out = { name: d.name, accountId: d.accountId || null };
+      ['target', 'monthly', 'amount'].forEach((k) => {
+        const v = !d[k] || isZero(d[k]) ? 0 : calc.parseAmount(d[k]);
+        if (v == null) errors[k] = t('f.badAmount'); else out[k] = v || null;
+      });
+      if (Object.keys(errors).length) return errors;
+      if (p) store.update('pots', p.id, out); else store.add('pots', out);
+    },
+    onDelete: p ? () => { store.remove('pots', p.id); closeSheet(); } : null,
+  });
+}
+
 async function runBank(fn) {
   view.error = null; view.syncing = 'queued'; rerender();
   try {
@@ -241,6 +361,8 @@ export function handleAction(action, el) {
       return true;
     }
     case 'fin-budget': setBudget(el.dataset.cat || null); return true;
+    case 'fin-alloc': allocate(); return true;
+    case 'pot-edit': editPot(el.dataset.id); return true;
     case 'adv-open': openAdvisor(); return true;
     case 'fin-add': F.editTransaction(); return true;
     case 'fin-edit': F.editTransaction(el.dataset.id); return true;

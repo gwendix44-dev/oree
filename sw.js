@@ -1,5 +1,5 @@
 // Orée — cache hors ligne. Changer VERSION à chaque mise en ligne.
-const VERSION = 'oree-0.3.1';
+const VERSION = 'oree-0.4.0';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/store.js', './js/calc.js', './js/i18n.js', './js/icons.js', './js/ui.js', './js/forms.js', './js/demo.js',

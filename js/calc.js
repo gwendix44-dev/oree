@@ -132,6 +132,45 @@ export function currentMonthFinance() {
   return monthFinance(d.getFullYear(), d.getMonth());
 }
 
+// ---------- Budget du quotidien ----------
+const isExpense = (t) => t.kind === 'expense' && countsInBudget(t);
+const sumBudgets = () => Object.values(store.settings().budgets || {}).reduce((s, v) => s + (v || 0), 0);
+export const spentOn = (from, to = from) => store.all('transactions')
+  .filter((t) => isExpense(t) && t.date >= from && t.date <= to).reduce((s, t) => s + t.amount, 0);
+
+// Reste à dépenser = somme des budgets − toutes les dépenses du mois (null sans budget).
+export function leftToSpend(now = new Date()) {
+  const k = dayKey(now);
+  const budget = sumBudgets();
+  const month = spentOn(`${k.slice(0, 8)}01`, k);
+  const left = budget ? budget - month : null;
+  const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
+  return { budget, left, month, today: spentOn(k), week: spentOn(addDays(k, -6), k),
+    perDay: left == null ? null : Math.max(0, Math.floor(left / daysLeft)) };
+}
+
+// Budget base zéro : revenus reçus ce mois − budgets − versements prévus aux cagnottes.
+export function toAllocate(now = new Date(), budgets = sumBudgets(), savings = store.all('pots').reduce((s, p) => s + (p.monthly || 0), 0)) {
+  const income = monthFinance(now.getFullYear(), now.getMonth()).income;
+  return { income, budgets, savings, left: income - budgets - savings };
+}
+
+// Série sans achat : les abonnements sont prélevés sans décision du jour, ils ne cassent pas la série.
+const isPurchase = (t) => isExpense(t) && t.category !== 'subscriptions';
+export function noSpendStreak(k = todayKey()) {
+  const tx = store.all('transactions');
+  if (!tx.length) return null;
+  const first = tx.reduce((m, t) => (t.date && t.date < m ? t.date : m), k);
+  const bought = new Set(tx.filter(isPurchase).map((t) => t.date));
+  let n = 0;
+  for (let d = k; d >= first && !bought.has(d); d = addDays(d, -1)) n++;
+  const week = Array.from({ length: 7 }, (_, i) => { const day = addDays(k, i - 6); return { day, free: day >= first && !bought.has(day) }; });
+  return { n, today: !bought.has(k), week };
+}
+
+// Une cagnotte reliée à un coffre Revolut suit son solde ; sinon, montant saisi.
+export const potBalance = (p) => (p.accountId ? store.get('bankAccounts', p.accountId)?.balance ?? null : p.amount || 0);
+
 // Texte « 12,50 » ou « 12.5 » → 1250 centimes. null si invalide.
 export function parseAmount(str) {
   if (str == null) return null;

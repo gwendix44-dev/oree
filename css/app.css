@@ -533,3 +533,20 @@ dialog.sheet-confirm .sheet-inner { padding: 24px 20px calc(16px + var(--safe-b)
 [data-theme='light'] .side-link[aria-current='page'] { background: color-mix(in srgb, var(--sc) 74%, #000); }
 [data-theme='light'] .btn-primary, [data-theme='light'] .round-btn.solid { background: color-mix(in srgb, var(--accent) 82%, #000); }
 [data-theme='light'] .wk-d.is-today b { background: color-mix(in srgb, var(--c-red) 84%, #000); }
+
+/* ---------- Finances : reste à dépenser, série, répartition ---------- */
+.left-num { font-size: 40px; font-weight: 700; letter-spacing: -.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.qfigs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.qfig { background: var(--fill-2); border-radius: 12px; padding: 8px 10px; display: grid; gap: 2px; min-width: 0; }
+.qfig span { font-size: 12px; color: var(--ink-2); }
+.qfig b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-grid.duo { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.stat-grid.duo .btn { justify-self: start; margin-top: 2px; }
+.streak-dots { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.streak-dots li { display: grid; justify-items: center; gap: 3px; font-size: 12px; color: var(--ink-2); }
+.streak-dots i { width: 100%; max-width: 28px; height: 10px; border-radius: 5px; background: var(--fill); }
+.streak-dots li.free i { background: var(--c-green); }
+.alloc-sum { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--fill-2); margin: 4px 0 12px; }
+.alloc-sum b { font-size: 26px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.alloc-sum b.neg { color: var(--c-red); } .alloc-sum b.ok { color: color-mix(in srgb, var(--c-green) 70%, #000); }
+.alloc-sum span { font-size: 13.5px; color: var(--ink-2); }

@@ -7,7 +7,7 @@ const STORE = 'collections';
 
 export const COLLECTIONS = [
   'tasks', 'priorities', 'habits', 'habitLogs', 'events', 'reminders',
-  'transactions', 'goals', 'steps', 'health', 'journal', 'moods', 'bankAccounts',
+  'transactions', 'goals', 'steps', 'health', 'journal', 'moods', 'bankAccounts', 'pots',
 ];
 
 export const WIDGETS_VERSION = 2;

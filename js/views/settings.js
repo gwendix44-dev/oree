@@ -7,7 +7,7 @@ import { loadDemo } from '../demo.js';
 import * as bank from '../bank.js';
 import { fmtAgo } from '../i18n.js';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 let installEvent = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
 
