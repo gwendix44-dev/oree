@@ -7,7 +7,7 @@ import { loadDemo } from '../demo.js';
 import * as bank from '../bank.js';
 import { fmtAgo } from '../i18n.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 let installEvent = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
 
@@ -24,11 +24,11 @@ function bankGroup() {
     : b.updatedAt ? t('bank.synced', { when: fmtAgo(b.updatedAt) }) : t('bank.never');
   const pw = (id, label, hint, set, auto) => `<div class="set-row"><div class="set-label"><label for="${id}">${label}</label><small>${hint}</small></div>
     <div class="set-control"><input id="${id}" type="password" autocomplete="${auto}" spellcheck="false" autocapitalize="off" placeholder="${set ? t('set.saved') : ''}"></div></div>`;
-  return `<div class="set-group" id="bank"><h2>${t('set.bank')}</h2>
+  return `<div class="section-title" id="bank"><h2>${t('set.bank')}</h2></div><div class="group">
     ${row(t('set.bankStatus'), `<span class="set-status">${esc(state)}</span>`)}
     ${pw('set-gh', t('set.ghToken'), t('set.ghTokenHint'), !!sec.ghToken, 'off')}
     ${pw('set-pass', t('set.passphrase'), t('set.passphraseHint'), !!sec.passphrase, 'new-password')}
-    <p class="field-error" id="bank-err" role="alert"></p>
+    <p class="field-error" id="bank-err" role="alert" style="padding:0 16px"></p>
     <div class="set-buttons">
       <button type="button" class="btn btn-primary" data-action="bank-save">${icon('lock')}<span>${t('set.saveBank')}</span></button>
       ${bank.isConfigured() ? `<button type="button" class="btn btn-soft" data-action="go" data-route="finance">${icon('finance')}<span>${t('nav.finance')}</span></button>
@@ -40,23 +40,23 @@ function bankGroup() {
 export function render() {
   const s = store.settings();
   return `<section class="settings">
-    <h1 class="page-title">${t('nav.settings')}</h1>
+    <header class="large-head"><h1 class="large-title">${t('nav.settings')}</h1></header>
 
-    <div class="set-group"><h2>${t('set.profile')}</h2>
+    <div class="section-title"><h2>${t('set.profile')}</h2></div><div class="group">
       ${row(`<label for="set-name">${t('set.name')}</label>`, `<input id="set-name" type="text" value="${esc(s.name)}" data-setting="name" maxlength="40" autocomplete="given-name">`, t('set.nameHint'))}
     </div>
 
-    <div class="set-group"><h2>${t('set.appearance')}</h2>
+    <div class="section-title"><h2>${t('set.appearance')}</h2></div><div class="group">
       ${row(t('set.theme'), seg('theme', s.theme, [['auto', t('set.theme.auto')], ['dark', t('set.theme.dark')], ['light', t('set.theme.light')]]))}
       ${row(t('set.lang'), seg('lang', s.lang, [['fr', 'Français'], ['en', 'English']]))}
     </div>
 
-    <div class="set-group"><h2>${t('set.home')}</h2>
+    <div class="section-title"><h2>${t('set.home')}</h2></div><div class="group">
       ${row(t('set.customizeHome'), `<button type="button" class="btn btn-soft" data-action="settings-customize">${icon('layout')}<span>${t('home.customize')}</span></button>`)}
       ${row(`<label for="set-water">${t('set.waterGoal')}</label>`, `<input id="set-water" type="number" inputmode="numeric" min="500" max="6000" step="250" value="${s.waterGoal}" data-setting="waterGoal">`)}
     </div>
 
-    <div class="set-group"><h2>${t('set.data')}</h2>
+    <div class="section-title"><h2>${t('set.data')}</h2></div><div class="group">
       <p class="set-note">${icon('lock')}<span>${t('set.storageLocal')}</span></p>
       <div class="set-buttons">
         <button type="button" class="btn btn-soft" data-action="export">${icon('download')}<span>${t('set.export')}</span></button>
@@ -71,11 +71,11 @@ export function render() {
 
     ${bankGroup()}
 
-    <div class="set-group"><h2>${t('set.security')}</h2>
+    <div class="section-title"><h2>${t('set.security')}</h2></div><div class="group">
       ${status('lock', t('set.pin'), 6)}
     </div>
 
-    <div class="set-group"><h2>${t('set.integrations')}</h2>
+    <div class="section-title"><h2>${t('set.integrations')}</h2></div><div class="group">
       ${status('planning', t('set.gcal'), 5)}
       ${status('link', t('set.gmail'), 5)}
     </div>

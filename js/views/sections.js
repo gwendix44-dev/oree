@@ -2,6 +2,7 @@
 import { t } from '../i18n.js';
 import { icon } from '../icons.js';
 import * as F from '../forms.js';
+import { SECTION, sectionColor } from '../theme.js';
 
 export const SECTIONS = {
   planning: { icon: 'planning', phase: 2, ready: [['event', 'planning'], ['task', 'task'], ['reminder', 'bell']] },
@@ -18,18 +19,21 @@ export const SECTIONS = {
 
 const LABEL = { sleep: 'health.sleep', weight: 'health.weight' };
 
+const READY_ICON = { event: 'planning', task: 'task', reminder: 'bell', habit: 'repeat', priority: 'star', transaction: 'wallet', goal: 'goals', water: 'drop', sleep: 'moon', weight: 'scale' };
+
 export function render(route) {
   const s = SECTIONS[route];
   return `<section class="soon">
-    <div class="soon-mark" aria-hidden="true">${icon(s.icon)}</div>
-    <h1 class="page-title">${t(`nav.${route}`)}</h1>
-    <p class="soon-phase">${t('soon.phase', { n: s.phase })}</p>
+    <span class="pill xl" style="--pc:${sectionColor(route)}">${icon(SECTION[route].icon)}</span>
+    <h1 class="large-title">${t(`nav.${route}`)}</h1>
+    <span class="soon-phase">${t('soon.phase', { n: s.phase })}</span>
     <p class="soon-text">${t(`soon.${route}`)}</p>
     ${s.ready.length ? `<div class="soon-ready">
-      <p class="w-sub">${t('soon.already')}</p>
-      <div class="soon-actions">${s.ready.map(([k, ic]) => `<button type="button" class="btn btn-soft" data-action="soon-open" data-kind="${k}">${icon(ic)}<span>${t(LABEL[k] || `qa.${k}`)}</span></button>`).join('')}</div>
+      <p class="group-foot">${t('soon.already')}</p>
+      <div class="group">${s.ready.map(([k]) => `<button type="button" class="row" data-action="soon-open" data-kind="${k}">
+        <span class="pill" style="--pc:${sectionColor(route)}">${icon(READY_ICON[k] || 'plus')}</span>
+        <span class="row-main"><span class="row-title">${t(LABEL[k] || `qa.${k}`)}</span></span>${icon('plus', 'chev')}</button>`).join('')}</div>
     </div>` : ''}
-    <button type="button" class="link-btn" data-action="go" data-route="home">${icon('home')}<span>${t('soon.go')}</span></button>
   </section>`;
 }
 

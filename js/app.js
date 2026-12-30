@@ -10,10 +10,10 @@ import * as settingsView from './views/settings.js';
 import * as finance from './views/finance.js';
 import * as bank from './bank.js';
 import { loadDemo } from './demo.js';
+import { SECTION, sectionColor } from './theme.js';
 
 const NAV = ['home', 'planning', 'personal', 'work', 'finance', 'health', 'goals', 'vision', 'learning', 'travel', 'reviews'];
 const TABS = ['home', 'planning', 'finance', 'health'];
-const NAV_ICON = { home: 'home', settings: 'settings', ...Object.fromEntries(Object.entries(sections.SECTIONS).map(([k, v]) => [k, v.icon])) };
 
 const app = document.getElementById('app');
 let route = 'home';
@@ -24,7 +24,7 @@ function applyTheme() {
   const pref = store.settings().theme;
   const theme = pref === 'auto' ? (mqDark.matches ? 'dark' : 'light') : pref;
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0D1410' : '#EDEFE8';
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#000000' : '#F2F2F7';
   document.documentElement.lang = lang();
   try { localStorage.setItem('oree-theme', JSON.stringify(pref)); } catch {}
 }
@@ -41,38 +41,58 @@ function go(r) {
   else render();
 }
 
-function navLink(r, cls = 'nav-link') {
-  const cur = r === route ? 'aria-current="page"' : '';
-  return `<a href="#/${r}" class="${cls}" ${cur}>${icon(NAV_ICON[r])}<span>${t(`nav.${r}`)}</span></a>`;
+const pill = (r, size = '') => `<span class="pill ${size}" style="--pc:${sectionColor(r)}">${icon(SECTION[r].icon)}</span>`;
+
+function sideLink(r) {
+  return `<a href="#/${r}" class="side-link" style="--sc:${sectionColor(r)}" ${r === route ? 'aria-current="page"' : ''}>${pill(r, 'sm')}<span>${t(`nav.${r}`)}</span></a>`;
+}
+
+function tab(r) {
+  return `<a href="#/${r}" class="tab" style="--tc:${sectionColor(r)}" ${r === route ? 'aria-current="page"' : ''}>${icon(SECTION[r].icon)}<span>${t(`nav.${r}`)}</span></a>`;
+}
+
+function navbar() {
+  const initial = (store.settings().name || '').trim().charAt(0).toUpperCase();
+  const left = route === 'home'
+    ? `<button type="button" class="text-btn" data-action="${home.isEditing() ? 'customize-done' : 'customize'}">${t(home.isEditing() ? 'home.done' : 'home.edit')}</button>`
+    : '';
+  return `<header class="navbar" id="navbar">
+    <div class="navbar-side">${left}</div>
+    <span class="navbar-title" aria-hidden="true">${t(`nav.${route}`)}</span>
+    <div class="navbar-side right">
+      <button type="button" class="round-btn" data-action="quick-add" aria-label="${t('home.add')}">${icon('plus')}</button>
+      ${route !== 'settings' ? `<a href="#/settings" class="avatar" aria-label="${t('nav.settings')}">${initial ? esc(initial) : icon('settings')}</a>` : ''}
+    </div>
+  </header>`;
 }
 
 function shell() {
+  const main = ['home', 'planning', 'finance', 'health', 'goals'];
+  const more = NAV.filter((r) => !main.includes(r));
   return `
   <aside class="sidebar" aria-label="${t('nav.main')}">
-    <a href="#/home" class="brand" aria-label="Orée">${brandMark()}<span class="brand-name">Orée</span></a>
-    <button type="button" class="btn btn-primary side-add" data-action="quick-add">${icon('plus')}<span>${t('home.add')}</span></button>
-    <nav class="side-nav">${NAV.map((r) => navLink(r)).join('')}</nav>
-    <div class="side-foot">${navLink('settings')}</div>
+    <a href="#/home" class="side-brand" aria-label="Orée">${brandMark()}<span>Orée</span></a>
+    <nav class="side-nav">${main.map(sideLink).join('')}<div class="side-sep"></div>${more.map(sideLink).join('')}</nav>
+    <div class="side-foot">${sideLink('settings')}</div>
   </aside>
-  <div class="page">
-    <header class="topbar">
-      <a href="#/home" class="brand" aria-label="Orée">${brandMark()}<span class="brand-name">Orée</span></a>
-      <a href="#/settings" class="icon-btn" aria-label="${t('nav.settings')}" ${route === 'settings' ? 'aria-current="page"' : ''}>${icon('settings')}</a>
-    </header>
-    ${store.hasDemo() ? `<div class="demo-banner" role="note"><span class="tag-demo">${t('demo')}</span><span>${t('demo.banner')}</span>
-      <button type="button" class="link-btn" data-action="demo-clear">${t('set.demoClear')}</button></div>` : ''}
-    <main id="main" tabindex="-1">${view()}</main>
+  <div class="page" style="--accent:${sectionColor(route)}">
+    ${navbar()}
+    <main id="main" tabindex="-1" data-section="${route}">
+      ${store.hasDemo() ? `<div class="demo-banner" role="note"><span class="tag-demo">${t('demo')}</span><span>${t('demo.banner')}</span>
+        <button type="button" class="text-btn" data-action="demo-clear">${t('set.demoClear')}</button></div>` : ''}
+      ${view()}
+    </main>
   </div>
-  <button type="button" class="fab" data-action="quick-add" aria-label="${t('home.add')}">${icon('plus')}</button>
   <nav class="tabbar" aria-label="${t('nav.main')}">
-    ${TABS.map((r) => navLink(r, 'tab')).join('')}
+    ${TABS.map(tab).join('')}
     <button type="button" class="tab" data-action="menu" aria-haspopup="dialog">${icon('menu')}<span>${t('nav.more')}</span></button>
   </nav>`;
 }
 
-// Monogramme : un O ouvert sur une ligne d'horizon, en laiton.
+// Monogramme : soleil levant sur l'horizon, en dégradé corail.
 function brandMark() {
-  return `<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="52 14" transform="rotate(-58 16 16)"/><path d="M3 20.5h26" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  return `<svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--c-coral)"/><stop offset="1" stop-color="var(--c-orange)"/></linearGradient></defs>
+    <rect width="32" height="32" rx="8" fill="url(#bm)"/><path d="M8 21a8 8 0 0 1 16 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6 24.5h20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 }
 
 function view() {
@@ -94,12 +114,24 @@ function render() {
   if (route === 'home') home.mount(main);
   if (route === 'settings') settingsView.mount(main);
   if (route === 'finance') finance.mount(main);
+  watchNavbar();
 
   if (focusKey) {
     const el = focusKey.startsWith('form:') ? main.querySelector(`[data-form="${focusKey.slice(5)}"] input`) : document.getElementById(focusKey);
     if (el) { el.focus({ preventScroll: true }); if (sel && el.setSelectionRange) try { el.setSelectionRange(...sel); } catch {} }
   }
   window.scrollTo(0, scrollY);
+}
+
+// Le titre compact apparaît dans la barre quand le grand titre sort de l'écran (comme iOS).
+let navObserver = null;
+function watchNavbar() {
+  navObserver?.disconnect();
+  const bar = document.getElementById('navbar');
+  const title = document.querySelector('.large-title');
+  if (!bar || !title || !('IntersectionObserver' in window)) return;
+  navObserver = new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', !e.isIntersecting), { rootMargin: '-56px 0px 0px 0px' });
+  navObserver.observe(title);
 }
 
 let frame = 0;
@@ -110,7 +142,7 @@ function openMenu() {
   const dlg = sheet({
     title: t('nav.sections'),
     footerless: true,
-    body: `<nav class="menu-grid">${[...NAV, 'settings'].map((r) => navLink(r, 'menu-item')).join('')}</nav>`,
+    body: `<nav class="menu-grid">${[...NAV, 'settings'].map((r) => `<a href="#/${r}" class="menu-item" ${r === route ? 'aria-current="page"' : ''}>${pill(r)}<span>${t(`nav.${r}`)}</span></a>`).join('')}</nav>`,
   });
   dlg.querySelector('.menu-grid').addEventListener('click', (e) => { if (e.target.closest('a')) closeSheet(); });
 }

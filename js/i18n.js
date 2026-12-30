@@ -13,12 +13,15 @@ const fr = {
   'home.progressAll': 'Tout est fait pour aujourd’hui.',
   'home.customize': 'Personnaliser', 'home.done': 'Terminé', 'home.add': 'Ajouter',
   'home.dayline': 'Ligne du jour', 'home.now': 'maintenant',
-  'home.customizeHint': 'Fais glisser une poignée pour déplacer un bloc. L’œil le masque ou l’affiche.',
+  'home.customizeHint': 'Fais glisser un widget pour le déplacer, touche S, M ou L pour changer sa taille, et la croix pour le retirer.',
   'home.hidden': 'Masqué', 'home.show': 'Afficher', 'home.hide': 'Masquer', 'home.moveUp': 'Monter', 'home.moveDown': 'Descendre',
   'home.wide': 'Pleine largeur', 'home.drag': 'Déplacer',
 
-  'w.priorities': 'Priorités du jour', 'w.agenda': 'Prochains rendez-vous', 'w.tasks': 'Tâches', 'w.habits': 'Habitudes',
-  'w.week': 'Cette semaine', 'w.finance': 'Finances du mois', 'w.health': 'Santé', 'w.goals': 'Objectifs en cours', 'w.reminders': 'Rappels',
+  'w.priorities': 'Priorités', 'w.agenda': 'Agenda', 'w.tasks': 'Tâches', 'w.habits': 'Habitudes', 'w.week': 'Semaine', 'w.finance': 'Finances',
+  'w.health': 'Santé', 'w.goals': 'Objectifs', 'w.reminders': 'Rappels', 'w.activity': 'Ma journée', 'w.water': 'Eau', 'w.sleep': 'Sommeil', 'w.weight': 'Poids',
+  'w.waterOf': 'sur {g} L', 'w.lastNight': 'Cette nuit', 'w.spentIn': 'Dépensé en {m}', 'w.done': 'Fait',
+  'act.prio': 'Priorités', 'act.tasks': 'Tâches', 'act.habits': 'Habitudes',
+  'home.edit': 'Modifier', 'home.addWidget': 'Ajouter un widget', 'home.size': 'Taille', 'size.s': 'S', 'size.m': 'M', 'size.l': 'L',
 
   'prio.add': 'Ajouter une priorité', 'prio.max': 'Trois priorités maximum : garde l’essentiel.',
   'prio.empty': 'Quelles sont les trois choses qui feront de cette journée une réussite ?',
@@ -110,6 +113,8 @@ const fr = {
 
 
   'cat.transfer': 'Virement interne',
+  'fin.revolutBalance': 'Solde Revolut', 'fin.account': 'Compte', 'fin.vsPrevShort': '{v} par rapport au mois dernier', 'fin.daily': 'Dépenses par jour',
+  'fin.avgDay': '{v} par jour en moyenne', 'fin.spent': 'dépensés', 'fin.budgets': 'Budgets',
   'fin.prev': 'Mois précédent', 'fin.next': 'Mois suivant', 'fin.accounts': 'Comptes Revolut', 'fin.total': 'Total',
   'fin.byCategory': 'Dépenses par catégorie', 'fin.budgetOf': '{v} sur {b}', 'fin.budgetLeft': 'reste {v}', 'fin.budgetOver': 'dépassé de {v}',
   'fin.pace': 'en avance sur le rythme du mois', 'fin.setBudget': 'Budget mensuel', 'fin.budgetHint': 'Laisse vide pour ne pas fixer de budget.',
@@ -156,12 +161,15 @@ const en = {
   'home.progressAll': 'Everything is done for today.',
   'home.customize': 'Customize', 'home.done': 'Done', 'home.add': 'Add',
   'home.dayline': 'Day line', 'home.now': 'now',
-  'home.customizeHint': 'Drag a handle to move a block. The eye hides or shows it.',
+  'home.customizeHint': 'Drag a widget to move it, tap S, M or L to resize it, and the cross to remove it.',
   'home.hidden': 'Hidden', 'home.show': 'Show', 'home.hide': 'Hide', 'home.moveUp': 'Move up', 'home.moveDown': 'Move down',
   'home.wide': 'Full width', 'home.drag': 'Move',
 
-  'w.priorities': "Today's priorities", 'w.agenda': 'Upcoming appointments', 'w.tasks': 'Tasks', 'w.habits': 'Habits',
-  'w.week': 'This week', 'w.finance': 'This month’s money', 'w.health': 'Health', 'w.goals': 'Active goals', 'w.reminders': 'Reminders',
+  'w.priorities': 'Priorities', 'w.agenda': 'Calendar', 'w.tasks': 'Tasks', 'w.habits': 'Habits', 'w.week': 'Week', 'w.finance': 'Money',
+  'w.health': 'Health', 'w.goals': 'Goals', 'w.reminders': 'Reminders', 'w.activity': 'My day', 'w.water': 'Water', 'w.sleep': 'Sleep', 'w.weight': 'Weight',
+  'w.waterOf': 'of {g} L', 'w.lastNight': 'Last night', 'w.spentIn': 'Spent in {m}', 'w.done': 'Done',
+  'act.prio': 'Priorities', 'act.tasks': 'Tasks', 'act.habits': 'Habits',
+  'home.edit': 'Edit', 'home.addWidget': 'Add a widget', 'home.size': 'Size', 'size.s': 'S', 'size.m': 'M', 'size.l': 'L',
 
   'prio.add': 'Add a priority', 'prio.max': 'Three priorities at most: keep what matters.',
   'prio.empty': 'What three things would make today a success?',
@@ -249,6 +257,8 @@ const en = {
 
 
   'cat.transfer': 'Internal transfer',
+  'fin.revolutBalance': 'Revolut balance', 'fin.account': 'Account', 'fin.vsPrevShort': '{v} vs last month', 'fin.daily': 'Spending per day',
+  'fin.avgDay': '{v} a day on average', 'fin.spent': 'spent', 'fin.budgets': 'Budgets',
   'fin.prev': 'Previous month', 'fin.next': 'Next month', 'fin.accounts': 'Revolut accounts', 'fin.total': 'Total',
   'fin.byCategory': 'Spending by category', 'fin.budgetOf': '{v} of {b}', 'fin.budgetLeft': '{v} left', 'fin.budgetOver': '{v} over',
   'fin.pace': 'ahead of the month’s pace', 'fin.setBudget': 'Monthly budget', 'fin.budgetHint': 'Leave empty for no budget.',

@@ -246,22 +246,22 @@ export function editGoal(id) {
 // ---------- Ajout rapide ----------
 export function quickAdd(navigate) {
   const items = [
-    ['task', 'task', () => editTask()], ['priority', 'star', () => editPriority()], ['event', 'planning', () => editEvent()],
-    ['reminder', 'bell', () => editReminder()], ['transaction', 'finance', () => editTransaction()], ['habit', 'repeat', () => editHabit()],
-    ['goal', 'goals', () => newGoal()], ['water', 'drop', () => { addWater(250); toast(`+ 250 ml`); }],
+    ['task', 'task', 'indigo', () => editTask()], ['priority', 'star', 'coral', () => editPriority()], ['event', 'planning', 'blue', () => editEvent()],
+    ['reminder', 'bell', 'red', () => editReminder()], ['transaction', 'wallet', 'green', () => editTransaction()], ['habit', 'repeat', 'purple', () => editHabit()],
+    ['goal', 'goals', 'orange', () => newGoal()], ['water', 'drop', 'cyan', () => { addWater(250); toast(`+ 250 ml`); }],
   ];
   const dlg = sheet({
     title: t('qa.title'),
     footerless: true,
-    body: `<div class="qa-grid">${items.map(([k, ic]) => `<button type="button" class="qa-item" data-qa="${k}">${icon(ic)}<span>${t(`qa.${k}`)}</span></button>`).join('')}</div>`,
+    body: `<div class="qa-grid">${items.map(([k, ic, c]) => `<button type="button" class="qa-item" data-qa="${k}"><span class="pill" style="--pc:var(--c-${c})">${icon(ic)}</span><span>${t(`qa.${k}`)}</span></button>`).join('')}</div>`,
   });
   dlg.querySelector('.qa-grid').addEventListener('click', (e) => {
     const b = e.target.closest('[data-qa]');
     if (!b) return;
     const it = items.find(([k]) => k === b.dataset.qa);
-    if (b.dataset.qa === 'water') { closeSheet(); it[2](); return; }
+    if (b.dataset.qa === 'water') { closeSheet(); it[3](); return; }
     // Ouvre l'éditeur à la place de la feuille d'ajout.
-    it[2]();
+    it[3]();
   });
 }
 

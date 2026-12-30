@@ -44,8 +44,8 @@ export function loadDemo() {
   add('health', { type: 'water', value: 250, day: k });
   add('health', { type: 'water', value: 250, day: k });
   add('health', { type: 'water', value: 250, day: k });
-  add('health', { type: 'sleep', value: 7.5, day: k });
-  add('health', { type: 'weight', value: 70.4, day: d(-2) });
+  [6.5, 7, 8, 6, 7.5, 8.5, 7.5].forEach((v, i) => add('health', { type: 'sleep', value: v, day: d(i - 6) }));
+  [71.8, 71.5, 71.6, 71.1, 70.9, 70.8, 70.4].forEach((v, i) => add('health', { type: 'weight', value: v, day: d(i * 4 - 26) }));
 
   const g1 = add('goals', { title: L('Courir 10 km', 'Run 10 km'), description: '', horizon: 'medium', domain: 'health', priority: 'high', deadline: d(75), status: 'active' });
   [L('Courir 3 km sans pause', 'Run 3 km non-stop'), L('Courir 5 km', 'Run 5 km'), L('Courir 7 km', 'Run 7 km'), L('Courir 10 km', 'Run 10 km')]

@@ -1,4 +1,4 @@
-// Orée — Finances : comptes Revolut, mois en cours, budgets par catégorie, opérations.
+// Orée — Finances : solde Revolut, mois, graphique des dépenses, catégories et budgets, opérations.
 import * as store from '../store.js';
 import * as calc from '../calc.js';
 import * as bank from '../bank.js';
@@ -6,113 +6,144 @@ import * as F from '../forms.js';
 import { t, fmtDate, fmtMoney, fmtAgo } from '../i18n.js';
 import { esc, sheet, toast } from '../ui.js';
 import { icon } from '../icons.js';
+import { CATEGORY, catColor, cvar } from '../theme.js';
+import * as C from '../charts.js';
 
 const now = new Date();
 const view = { year: now.getFullYear(), month: now.getMonth(), q: '', cat: '', syncing: null, error: null };
 
-const CAT_ICON = { food: 'drop', subscriptions: 'repeat', transport: 'travel', travel: 'travel', leisure: 'star', shopping: 'work', health: 'health', other: 'menu', transfer: 'sync' };
+const catPill = (c) => `<span class="pill" style="--pc:${catColor(c)}">${icon(CATEGORY[c]?.icon || 'menu')}</span>`;
+const SEARCH_IC = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>';
 
-// ---------- Bandeau Revolut ----------
-function bankCard() {
+// ---------- Solde Revolut ----------
+function hero() {
   const b = store.settings().bank;
   const accounts = store.all('bankAccounts');
   if (!bank.isConfigured()) {
-    return `<section class="bank-card is-empty">
-      <div class="bank-row"><span class="bank-name">${icon('finance')}${t('bank.title')}</span></div>
-      <p class="empty">${t('bank.notSet')}</p>
-      <button type="button" class="btn btn-primary" data-action="go" data-route="settings">${icon('settings')}<span>${t('bank.setup')}</span></button>
+    return `<section class="hero-card">
+      <span class="hero-label"><span class="pill sm" style="--pc:${cvar('green')}">${icon('wallet')}</span>${t('bank.title')}</span>
+      <p class="wg-empty">${t('bank.notSet')}</p>
+      <div class="hero-actions"><a class="btn btn-primary" href="#/settings">${t('bank.setup')}</a></div>
     </section>`;
   }
   const days = bank.consentDaysLeft();
   const total = accounts.reduce((s, a) => s + (a.balance || 0), 0);
   const status = view.syncing ? t(`bank.${view.syncing}`) : b.updatedAt ? t('bank.synced', { when: fmtAgo(b.updatedAt) }) : t('bank.never');
   const notices = [];
-  if (view.error) notices.push(`<p class="bank-alert" role="alert">${t(`bank.err.${view.error.code}`)}${view.error.detail && view.error.code === 'run_failed' ? ` <a class="link-btn" href="${esc(view.error.detail)}" target="_blank" rel="noopener">${t('bank.err.runLink')}</a>` : ''}</p>`);
-  if (b.status === 'consent_expired' || (days != null && days <= 0)) notices.push(`<p class="bank-alert" role="alert">${t('bank.expired')}</p>`);
-  else if (days != null && days <= 14) notices.push(`<p class="bank-warn">${t('bank.expires', { n: days })}</p>`);
-  if (b.errors?.length && b.status !== 'consent_expired') notices.push(`<p class="bank-warn">${t('bank.partial')}</p>`);
-  const needConnect = !accounts.length || b.status === 'consent_expired' || (days != null && days <= 14) || b.status === 'not_connected';
-
-  return `<section class="bank-card" aria-labelledby="bank-t">
-    <div class="bank-row">
-      <h2 id="bank-t" class="bank-name">${icon('finance')}${t('bank.title')}</h2>
-      <span class="bank-status ${view.syncing ? 'is-busy' : ''}" role="status">${status}</span>
+  if (view.error) notices.push(`<p class="notice red" role="alert">${icon('bell')}<span>${t(`bank.err.${view.error.code}`)}${view.error.detail && view.error.code === 'run_failed' ? ` <a class="link-btn" href="${esc(view.error.detail)}" target="_blank" rel="noopener">${t('bank.err.runLink')}</a>` : ''}</span></p>`);
+  if (b.status === 'consent_expired' || (days != null && days <= 0)) notices.push(`<p class="notice red" role="alert">${icon('lock')}<span>${t('bank.expired')}</span></p>`);
+  else if (days != null && days <= 14) notices.push(`<p class="notice">${icon('clock')}<span>${t('bank.expires', { n: days })}</span></p>`);
+  if (b.errors?.length && b.status !== 'consent_expired') notices.push(`<p class="notice">${icon('bell')}<span>${t('bank.partial')}</span></p>`);
+  const needConnect = !accounts.length || b.status === 'consent_expired' || b.status === 'not_connected' || (days != null && days <= 14);
+  const money = fmtMoney(total);
+  const cut = money.search(/[,.]\d{2}\D*$/);
+  return `<section class="hero-card" aria-labelledby="hero-t">
+    <div class="hero-top">
+      <h2 id="hero-t" class="hero-label"><span class="pill sm" style="--pc:${cvar('green')}">${icon('wallet')}</span>${t('fin.revolutBalance')}</h2>
+      <span class="sync-state ${view.syncing ? 'is-busy' : ''}" role="status">${status}</span>
     </div>
-    ${accounts.length ? `<p class="big-num">${fmtMoney(total)}</p>
-    <ul class="accounts" role="list">${accounts.map((a) => `<li><span>${esc(a.name || a.product || t('fin.accounts'))}${a.ibanEnd ? `<small> ···${esc(a.ibanEnd)}</small>` : ''}</span>
-      <b>${a.balance != null ? fmtMoney(a.balance) : '—'}</b></li>`).join('')}</ul>` : ''}
+    ${accounts.length ? `<p class="hero-num">${cut > 0 ? `${esc(money.slice(0, cut))}<small>${esc(money.slice(cut))}</small>` : esc(money)}</p>` : ''}
     ${notices.join('')}
-    <div class="bank-actions">
+    <div class="hero-actions">
       ${accounts.length ? `<button type="button" class="btn btn-soft" data-action="bank-refresh" ${view.syncing ? 'disabled' : ''}>${icon('sync')}<span>${t('bank.refresh')}</span></button>` : ''}
       ${needConnect ? `<button type="button" class="btn ${accounts.length ? 'btn-quiet' : 'btn-primary'}" data-action="bank-connect" ${view.syncing ? 'disabled' : ''}>${icon('link')}<span>${t(accounts.length ? 'bank.reconnect' : 'bank.connect')}</span></button>` : ''}
     </div>
-    <p class="w-foot">${t('bank.limit')}</p>
-  </section>`;
+  </section>
+  ${accounts.length ? `<div class="section-title"><h2>${t('fin.accounts')}</h2></div>
+  <div class="group">${accounts.map((a, i) => `<div class="row"><span class="pill" style="--pc:${i === 0 ? cvar('green') : cvar('mint')}">${icon(i === 0 ? 'wallet' : 'star')}</span>
+    <span class="row-main"><span class="row-title">${esc(a.name || a.product || t('fin.account'))}</span>${a.ibanEnd ? `<span class="row-sub">···${esc(a.ibanEnd)}</span>` : ''}</span>
+    <span class="row-val strong">${a.balance != null ? fmtMoney(a.balance) : '—'}</span></div>`).join('')}</div>
+  <p class="group-foot">${t('bank.limit')}</p>` : ''}`;
 }
 
 // ---------- Mois ----------
-function monthNav() {
+function monthBar() {
   const d = new Date(view.year, view.month, 1);
   const isNow = view.year === now.getFullYear() && view.month === now.getMonth();
-  return `<div class="month-nav">
-    <button type="button" class="icon-btn" data-action="fin-month" data-delta="-1" aria-label="${t('fin.prev')}">${icon('left')}</button>
-    <h2 class="month-title">${fmtDate(d, { month: 'long', year: 'numeric' })}</h2>
-    <button type="button" class="icon-btn" data-action="fin-month" data-delta="1" aria-label="${t('fin.next')}" ${isNow ? 'disabled' : ''}>${icon('right')}</button>
+  return `<div class="month-bar">
+    <h2>${fmtDate(d, { month: 'long', year: 'numeric' })}</h2>
+    <div class="month-btns">
+      <button type="button" class="round-btn" data-action="fin-month" data-delta="-1" aria-label="${t('fin.prev')}">${icon('left')}</button>
+      <button type="button" class="round-btn" data-action="fin-month" data-delta="1" aria-label="${t('fin.next')}" ${isNow ? 'disabled style="opacity:.35"' : ''}>${icon('right')}</button>
+    </div>
   </div>`;
 }
 
-function summary() {
+function stats() {
   const m = calc.monthFinance(view.year, view.month);
   const p = view.month === 0 ? calc.monthFinance(view.year - 1, 11) : calc.monthFinance(view.year, view.month - 1);
   const elapsed = calc.monthElapsed(view.year, view.month);
-  let delta = '';
+  let vs = '';
   if (p.expense && elapsed >= 1) {
     const pct = Math.round(((m.expense - p.expense) / p.expense) * 100);
-    delta = `<p class="w-sub">${t('fin.vsPrev', { v: `${pct > 0 ? '+' : ''}${pct} %` })}</p>`;
+    vs = t('fin.vsPrevShort', { v: `${pct > 0 ? '+' : ''}${pct} %` });
   }
-  return `<section class="fin-summary">
-    <div><p class="w-sub">${t('fin.balance')}</p><p class="big-num ${m.balance < 0 ? 'neg' : ''}">${fmtMoney(m.balance)}</p>${delta}</div>
-    <dl class="fin-pair">
-      <div><dt>${t('fin.income')}</dt><dd class="pos">${fmtMoney(m.income)}</dd></div>
-      <div><dt>${t('fin.expense')}</dt><dd>${fmtMoney(m.expense)}</dd></div>
-    </dl>
+  const stat = (label, ic, color, value, sub = '', cls = '') => `<div class="stat ${cls}" style="--sc:${cvar(color)}">
+    <span class="wg-title">${icon(ic)}<span>${label}</span></span><span class="stat-num">${value}</span>${sub ? `<span class="stat-sub">${sub}</span>` : ''}</div>`;
+  return `<div class="stat-grid">
+    ${stat(t('fin.expense'), 'upload', 'orange', fmtMoney(m.expense), vs)}
+    ${stat(t('fin.income'), 'download', 'green', fmtMoney(m.income))}
+    ${stat(t('fin.balance'), 'wallet', m.balance < 0 ? 'red' : 'blue', `<span style="color:${m.balance < 0 ? cvar('red') : 'inherit'}">${fmtMoney(m.balance)}</span>`, '', 'wide')}
+  </div>`;
+}
+
+function dailyChart() {
+  const days = new Date(view.year, view.month + 1, 0).getDate();
+  const isNow = view.year === now.getFullYear() && view.month === now.getMonth();
+  const lastDay = isNow ? now.getDate() : days;
+  const tx = calc.monthTransactions(view.year, view.month).filter((x) => x.kind === 'expense' && calc.countsInBudget(x));
+  const values = Array.from({ length: days }, (_, i) => {
+    const d = `${view.year}-${String(view.month + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
+    return { v: tx.filter((x) => x.date === d).reduce((s, x) => s + x.amount, 0), hi: i < lastDay };
+  });
+  const total = values.reduce((s, x) => s + x.v, 0);
+  if (!total) return '';
+  const avg = Math.round(total / lastDay);
+  return `<section class="chart-card" aria-label="${t('fin.daily')}">
+    <div class="chart-head"><h3>${t('fin.daily')}</h3><b>${t('fin.avgDay', { v: fmtMoney(avg) })}</b></div>
+    ${C.bars(values, { color: cvar('orange'), height: 110 })}
+    <div class="axis"><span>1</span><span>${Math.ceil(days / 2)}</span><span>${days}</span></div>
   </section>`;
 }
 
 function budgetState(spent, budget, elapsed) {
   if (!budget) return { cls: '', ratio: 0 };
   const ratio = spent / budget;
-  if (ratio >= 1) return { cls: 'is-over', ratio };
-  if (ratio >= 0.8 || (elapsed > 0 && elapsed < 1 && ratio > elapsed + 0.1)) return { cls: 'is-near', ratio };
+  if (ratio >= 1) return { cls: 'over', ratio };
+  if (ratio >= 0.8 || (elapsed > 0 && elapsed < 1 && ratio > elapsed + 0.1)) return { cls: 'near', ratio };
   return { cls: '', ratio };
 }
 
 function categories() {
   const rows = calc.expensesByCategory(view.year, view.month).filter((r) => r.category !== 'transfer');
   const budgets = store.settings().budgets || {};
-  // Les catégories avec budget mais sans dépense apparaissent aussi.
   Object.keys(budgets).forEach((c) => { if (budgets[c] && !rows.some((r) => r.category === c)) rows.push({ category: c, amount: 0 }); });
   const elapsed = calc.monthElapsed(view.year, view.month);
-  const max = Math.max(1, ...rows.map((r) => Math.max(r.amount, budgets[r.category] || 0)));
+  const total = rows.reduce((s, r) => s + r.amount, 0);
   const alerts = rows.map((r) => ({ ...r, ...budgetState(r.amount, budgets[r.category], elapsed) })).filter((r) => r.cls);
-  return `<section class="w fin-cats" aria-labelledby="cats-t">
-    <header class="w-head"><h2 id="cats-t">${icon('finance')}<span>${t('fin.byCategory')}</span></h2></header>
-    ${alerts.length ? `<ul class="fin-alerts" role="list">${alerts.map((a) => `<li class="${a.cls}">${a.cls === 'is-over'
-      ? t('fin.alertOver', { c: t(`cat.${a.category}`) }) : t('fin.alertNear', { c: t(`cat.${a.category}`), p: Math.round(a.ratio * 100) })}</li>`).join('')}</ul>` : ''}
-    ${rows.length ? `<ul class="cat-list" role="list">${rows.map((r) => {
-      const b = budgets[r.category] || 0;
-      const st = budgetState(r.amount, b, elapsed);
-      const meta = b ? (r.amount > b ? t('fin.budgetOver', { v: fmtMoney(r.amount - b) }) : t('fin.budgetLeft', { v: fmtMoney(b - r.amount) })) : '';
-      return `<li class="cat-item"><button type="button" class="cat-row ${st.cls} ${view.cat === r.category ? 'is-sel' : ''}" data-action="fin-cat" data-cat="${r.category}" aria-pressed="${view.cat === r.category}">
-        <span class="cat-top"><span class="cat-name">${icon(CAT_ICON[r.category] || 'menu')}${t(`cat.${r.category}`)}</span>
-          <b>${b ? t('fin.budgetOf', { v: fmtMoney(r.amount), b: fmtMoney(b, { round: true }) }) : fmtMoney(r.amount)}</b></span>
-        <span class="cat-bar"><i style="width:${(r.amount / max) * 100}%"></i>${b ? `<em style="left:${(b / max) * 100}%"></em>` : ''}</span>
-        ${meta ? `<span class="cat-meta">${meta}</span>` : ''}
-      </button><button type="button" class="icon-btn sm ghost" data-action="fin-budget" data-cat="${r.category}" aria-label="${t('fin.budgetFor', { c: t(`cat.${r.category}`) })}">${icon('goals')}</button></li>`;
-    }).join('')}</ul>` : `<p class="empty">${t('fin.noOps')}</p>`}
-    <button type="button" class="link-btn" data-action="fin-budget">${icon('plus')}<span>${t('fin.setBudget')}</span></button>
-    <p class="w-foot">${t('fin.excluded')}</p>
-  </section>`;
+  return `<div class="section-title"><h2>${t('fin.byCategory')}</h2><button type="button" class="text-btn" data-action="fin-budget">${t('fin.budgets')}</button></div>
+    ${alerts.length ? `<div class="alert-list">${alerts.map((a) => `<p class="notice ${a.cls === 'over' ? 'red' : ''}">${icon('bell')}<span>${a.cls === 'over'
+      ? t('fin.alertOver', { c: t(`cat.${a.category}`) }) : t('fin.alertNear', { c: t(`cat.${a.category}`), p: Math.round(a.ratio * 100) })}</span></p>`).join('')}</div>` : ''}
+    <div class="group">
+      ${total ? `<div class="cat-wrap">
+        <div class="donut-box">${C.donut(rows.filter((r) => r.amount).map((r) => ({ v: r.amount, color: catColor(r.category) })), { size: 150, stroke: 20, label: t('fin.byCategory') })}
+          <div><b>${fmtMoney(total, { round: total >= 100000 })}</b><small>${t('fin.spent')}</small></div></div>
+        <ul class="legend" role="list">${rows.filter((r) => r.amount).slice(0, 5).map((r) => `<li><i style="background:${catColor(r.category)}"></i><span>${t(`cat.${r.category}`)}</span><b>${Math.round((r.amount / total) * 100)} %</b></li>`).join('')}</ul>
+      </div>` : ''}
+      ${rows.length ? rows.map((r) => {
+        const b = budgets[r.category] || 0;
+        const st = budgetState(r.amount, b, elapsed);
+        const sub = b ? (r.amount > b ? t('fin.budgetOver', { v: fmtMoney(r.amount - b) }) : t('fin.budgetLeft', { v: fmtMoney(b - r.amount) })) : `${total ? Math.round((r.amount / total) * 100) : 0} %`;
+        const ringColor = st.cls === 'over' ? cvar('red') : st.cls === 'near' ? cvar('orange') : catColor(r.category);
+        return `<button type="button" class="row ${view.cat === r.category ? 'is-sel' : ''}" data-action="fin-cat" data-cat="${r.category}" aria-pressed="${view.cat === r.category}">
+          ${catPill(r.category)}
+          <span class="row-main"><span class="row-title">${t(`cat.${r.category}`)}</span><span class="row-sub" style="${st.cls === 'over' ? `color:${cvar('red')}` : ''}">${sub}</span></span>
+          <span class="row-val strong">${fmtMoney(r.amount)}</span>
+          ${b ? `<span class="budget-ring" title="${t('fin.budgetOf', { v: fmtMoney(r.amount), b: fmtMoney(b) })}">${C.ring(st.ratio, { size: 30, stroke: 4.5, color: ringColor })}</span>` : ''}
+        </button>`;
+      }).join('') : `<p class="empty">${t('fin.noOps')}</p>`}
+    </div>
+    <p class="group-foot">${t('fin.excluded')}</p>`;
 }
 
 function operations() {
@@ -123,43 +154,41 @@ function operations() {
   const groups = [];
   list.forEach((x) => { const g = groups.at(-1); if (g && g.date === x.date) g.items.push(x); else groups.push({ date: x.date, items: [x] }); });
   const cats = [...new Set(all.map((x) => x.category))];
-  return `<section class="w fin-ops" aria-labelledby="ops-t">
-    <header class="w-head"><h2 id="ops-t">${icon('task')}<span>${t('fin.operations')}</span></h2>
-      <button type="button" class="icon-btn sm" data-action="fin-add" aria-label="${t('fin.add')}">${icon('plus')}</button></header>
-    <div class="ops-filters">
-      <input type="search" id="fin-q" value="${esc(view.q)}" placeholder="${t('fin.search')}" aria-label="${t('fin.search')}" autocomplete="off" enterkeyhint="search">
+  return `<div class="section-title"><h2>${t('fin.operations')}</h2><button type="button" class="text-btn" data-action="fin-add">${t('home.add')}</button></div>
+    <div class="filter-bar">
+      <label class="search">${SEARCH_IC}<input type="search" id="fin-q" value="${esc(view.q)}" placeholder="${t('fin.search')}" aria-label="${t('fin.search')}" autocomplete="off" enterkeyhint="search"></label>
       <select id="fin-cat" aria-label="${t('f.category')}"><option value="">${t('fin.allCats')}</option>
         ${cats.map((c) => `<option value="${c}" ${view.cat === c ? 'selected' : ''}>${t(`cat.${c}`)}</option>`).join('')}</select>
     </div>
-    ${!all.length ? `<p class="empty">${t('fin.noOps')}</p>` : !list.length ? `<p class="empty">${t('fin.noMatch')}</p>` : groups.map((g) => `
-      <h3 class="ops-day">${fmtDate(calc.parseDay(g.date), { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
-      <ul class="ops" role="list">${g.items.map((x) => `<li><button type="button" class="op ${x.category === 'transfer' ? 'is-transfer' : ''}" data-action="fin-edit" data-id="${x.id}">
-        <span class="op-ic" aria-hidden="true">${icon(CAT_ICON[x.category] || (x.kind === 'income' ? 'download' : 'menu'))}</span>
-        <span class="op-main"><span class="op-label">${esc(x.label || t(`cat.${x.category}`))}${x.demo ? `<span class="tag-demo">${t('demo')}</span>` : ''}</span>
-          <small>${t(`cat.${x.category || 'other'}`)}${x.pending ? `, <span class="pending">${t('fin.pending')}</span>` : ''}${x.source !== 'revolut' ? `, ${t('fin.manual')}` : ''}</small></span>
+    ${!all.length ? `<div class="group"><p class="empty">${t('fin.noOps')}</p></div>` : !list.length ? `<div class="group"><p class="empty">${t('fin.noMatch')}</p></div>` : groups.map((g) => `
+      <h3 class="day-label">${fmtDate(calc.parseDay(g.date), { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
+      <div class="group">${g.items.map((x) => `<button type="button" class="row ${x.category === 'transfer' ? 'is-muted' : ''}" data-action="fin-edit" data-id="${x.id}">
+        ${catPill(x.category || (x.kind === 'income' ? 'otherIncome' : 'other'))}
+        <span class="row-main"><span class="row-title">${esc(x.label || t(`cat.${x.category}`))}${x.demo ? `<span class="tag-demo">${t('demo')}</span>` : ''}</span>
+          <span class="row-sub">${t(`cat.${x.category || 'other'}`)}${x.pending ? `, <span class="pending">${t('fin.pending')}</span>` : ''}${x.source !== 'revolut' ? `, ${t('fin.manual')}` : ''}</span></span>
         <span class="op-amount ${x.kind === 'income' ? 'pos' : ''}">${x.kind === 'income' ? '+' : '−'}${fmtMoney(x.amount)}</span>
-      </button></li>`).join('')}</ul>`).join('')}
-  </section>`;
+      </button>`).join('')}</div>`).join('')}`;
 }
 
 export function render() {
   return `<section class="finance">
-    <h1 class="page-title">${t('nav.finance')}</h1>
-    ${bankCard()}
-    ${monthNav()}
-    ${summary()}
-    <div class="fin-grid">${categories()}${operations()}</div>
+    <header class="large-head"><h1 class="large-title">${t('nav.finance')}</h1></header>
+    ${hero()}
+    ${monthBar()}
+    ${stats()}
+    ${dailyChart()}
+    <div class="fin-cols"><div>${categories()}</div><div>${operations()}</div></div>
   </section>`;
 }
+
+let rerender = () => {};
+export const setRerender = (fn) => { rerender = fn; };
 
 export function mount(root) {
   const q = root.querySelector('#fin-q');
   q?.addEventListener('input', () => { view.q = q.value; rerender(); });
   root.querySelector('#fin-cat')?.addEventListener('change', (e) => { view.cat = e.target.value; rerender(); });
 }
-
-let rerender = () => {};
-export const setRerender = (fn) => { rerender = fn; };
 
 function setBudget(category) {
   const cur = category ? store.settings().budgets?.[category] : null;
@@ -171,13 +200,13 @@ function setBudget(category) {
     values: { amount: cur ? (cur / 100).toString().replace('.', ',') : '', category: 'food' },
     fields,
     onSubmit: (d) => {
-      category = category || d.category;
+      const cat = category || d.category;
       const budgets = { ...(store.settings().budgets || {}) };
-      if (!d.amount) delete budgets[category];
+      if (!d.amount) delete budgets[cat];
       else {
         const v = calc.parseAmount(d.amount);
         if (v == null) return { amount: t('f.badAmount') };
-        budgets[category] = v;
+        budgets[cat] = v;
       }
       store.setSettings({ budgets });
     },
@@ -198,12 +227,13 @@ export function handleAction(action, el) {
   switch (action) {
     case 'fin-month': {
       const d = new Date(view.year, view.month + Number(el.dataset.delta), 1);
+      if (d > now) return true;
       view.year = d.getFullYear(); view.month = d.getMonth(); view.cat = ''; rerender(); return true;
     }
     case 'fin-cat': {
       const c = el.dataset.cat;
       view.cat = view.cat === c ? '' : c; rerender();
-      if (view.cat) requestAnimationFrame(() => document.querySelector('.fin-ops')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
+      if (view.cat) requestAnimationFrame(() => document.getElementById('fin-q')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }));
       return true;
     }
     case 'fin-budget': setBudget(el.dataset.cat || null); return true;
@@ -215,5 +245,4 @@ export function handleAction(action, el) {
   }
 }
 
-// Après un import, affiche une éventuelle erreur de lecture (phrase secrète, jeton…).
 export function showPullError(e) { view.error = { code: e.code || 'github', detail: e.detail }; rerender(); }

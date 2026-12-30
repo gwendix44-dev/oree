@@ -10,24 +10,29 @@ export const COLLECTIONS = [
   'transactions', 'goals', 'steps', 'health', 'journal', 'moods', 'bankAccounts',
 ];
 
+export const WIDGETS_VERSION = 2;
 export const DEFAULT_WIDGETS = [
-  { id: 'priorities', visible: true, wide: false },
-  { id: 'agenda', visible: true, wide: false },
-  { id: 'tasks', visible: true, wide: false },
-  { id: 'habits', visible: true, wide: false },
-  { id: 'week', visible: true, wide: true },
-  { id: 'finance', visible: true, wide: false },
-  { id: 'health', visible: true, wide: false },
-  { id: 'goals', visible: true, wide: false },
-  { id: 'reminders', visible: true, wide: false },
+  { id: 'activity', visible: true, size: 'l' },
+  { id: 'water', visible: true, size: 's' },
+  { id: 'sleep', visible: true, size: 's' },
+  { id: 'priorities', visible: true, size: 'm' },
+  { id: 'agenda', visible: true, size: 'm' },
+  { id: 'finance', visible: true, size: 'm' },
+  { id: 'tasks', visible: true, size: 'm' },
+  { id: 'habits', visible: true, size: 'm' },
+  { id: 'weight', visible: true, size: 's' },
+  { id: 'reminders', visible: true, size: 's' },
+  { id: 'goals', visible: true, size: 'm' },
+  { id: 'week', visible: true, size: 'm' },
 ];
 
 const DEFAULT_SETTINGS = {
   name: '',
   lang: 'fr',
-  theme: 'auto',
+  theme: 'light',
   waterGoal: 2000,
   widgets: DEFAULT_WIDGETS,
+  widgetsVersion: WIDGETS_VERSION,
   onboarded: false,
   budgets: {},          // { catégorie: plafond mensuel en centimes }
   categoryRules: {},    // { libellé normalisé: catégorie } appris des corrections
@@ -86,6 +91,11 @@ export async function init() {
 function mergeSettings(s) {
   const merged = { ...DEFAULT_SETTINGS, ...(s || {}) };
   merged.bank = { ...DEFAULT_SETTINGS.bank, ...(s?.bank || {}) };
+  // Nouvelle grille de widgets (v2) : on repart de la disposition par défaut.
+  if ((merged.widgetsVersion || 1) < WIDGETS_VERSION) {
+    merged.widgets = DEFAULT_WIDGETS.map((w) => ({ ...w })); merged.widgetsVersion = WIDGETS_VERSION;
+    if (merged.theme === 'auto') merged.theme = 'light'; // nouveau design : thème clair par défaut
+  }
   // Ajoute les widgets apparus dans une nouvelle version, sans perdre l'ordre choisi.
   const known = new Set(merged.widgets.map((w) => w.id));
   DEFAULT_WIDGETS.forEach((w) => { if (!known.has(w.id)) merged.widgets.push({ ...w }); });
